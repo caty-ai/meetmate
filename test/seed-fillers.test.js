@@ -12,15 +12,21 @@ function readManifest() {
   return loadManifest(fs.readFileSync(manifestPath, "utf8"));
 }
 
-// Runs fn against an empty temporary home with FISH_AUDIO_MODEL unset, so a
-// developer's own config.json / .env cannot change provider or model.
+// Runs fn against an empty temporary home with the launch-env aliases the Fish
+// cache identity reads (TTS_PROVIDER, FISH_AUDIO_MODEL) unset, so a developer's
+// own environment, config.json or .env cannot change provider or model.
 function withUnsetFishModel(fn) {
   const bootstrap = require("../src/settings/bootstrap");
   const resolver = require("../src/settings/resolver");
-  const saved = { AI_MEET_HOME: process.env.AI_MEET_HOME, FISH_AUDIO_MODEL: process.env.FISH_AUDIO_MODEL };
+  const saved = {
+    AI_MEET_HOME: process.env.AI_MEET_HOME,
+    TTS_PROVIDER: process.env.TTS_PROVIDER,
+    FISH_AUDIO_MODEL: process.env.FISH_AUDIO_MODEL,
+  };
   const home = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "meetmate-seed-home-"));
   const reset = () => { bootstrap.resetStartupForTest(); resolver.resetRuntimeForTest(); };
   process.env.AI_MEET_HOME = home;
+  delete process.env.TTS_PROVIDER;
   delete process.env.FISH_AUDIO_MODEL;
   reset();
   try {
@@ -77,7 +83,8 @@ test("seed CLI honours config tts.model over a .env seed and warns about the rec
   fs.writeFileSync(path.join(home, ".env"), "FISH_AUDIO_MODEL=s1\n");
   const env = { ...process.env, AI_MEET_HOME: home, TTS_CACHE_DIR: path.join(home, "cache") };
   delete env.FISH_AUDIO_MODEL;
-  const run = (extraEnv = {}, args = []) => spawnSync(process.execPath, [
+  delete env.TTS_PROVIDER;
+  const run =(extraEnv = {}, args = []) => spawnSync(process.execPath, [
     path.join(__dirname, "..", "scripts", "seed-tts-cache-from-fillers.js"), "--dry-run", "--voice-id", "test-voice", ...args,
   ], { cwd: home, env: { ...env, ...extraEnv }, encoding: "utf8" });
 
@@ -85,8 +92,12 @@ test("seed CLI honours config tts.model over a .env seed and warns about the rec
   assert.equal(fromConfig.status, 0, fromConfig.stderr);
   assert.match(fromConfig.stdout, /model=s2-pro\n/);
   assert.match(fromConfig.stdout, /must have been synthesised with s2-pro/);
-  assert.match(run({ FISH_AUDIO_MODEL: "s1" }).stdout, /model=s1\n/);
-  assert.match(run({ FISH_AUDIO_MODEL: "s1" }, ["--model", "s3-pro"]).stdout, /model=s3-pro\n/);
+  const fromLaunchEnv = run({ FISH_AUDIO_MODEL: "s1" });
+  assert.equal(fromLaunchEnv.status, 0, fromLaunchEnv.stderr);
+  assert.match(fromLaunchEnv.stdout, /model=s1\n/);
+  const fromCli = run({ FISH_AUDIO_MODEL: "s1" }, ["--model", "s3-pro"]);
+  assert.equal(fromCli.status, 0, fromCli.stderr);
+  assert.match(fromCli.stdout, /model=s3-pro\n/);
 });
 
 test("filler manifest parses and contains preset entries", () => {
