@@ -27,7 +27,7 @@ OpenClaw Gateway 連携により、Slack等のチャットと**同一のエー�
 │                                                           │
 │  ┌──────────┐  ┌─────────────────┐  ┌──────────────────┐│
 │  │ stt.js   │  │ llm-provider.js │  │ tts-fish.js      ││
-│  │ Soniox   │→ │ LLM             │→ │ Fish Audio S1    ││
+│  │ Soniox   │→ │ LLM             │→ │ Fish Audio       ││
 │  │ stt-rt-v5│  │ provider        │  │ (REST streaming) ││
 │  │ (stream) │  │ (SSE)           │  │                  ││
 │  └──────────┘  └─────────────────┘  └──────────────────┘│
@@ -78,7 +78,7 @@ OpenClaw Gateway 連携により、Slack等のチャットと**同一のエー�
   - 会話履歴はローカル管理
 
 #### tts-fish.js — 音声合成
-- Fish Audio S1 REST API（ストリーミング）
+- Fish Audio REST API（ストリーミング・既定モデル `s3-pro`。`tts.model` / `FISH_AUDIO_MODEL` で変更可）
 - PCM 16-bit signed LE, 16kHz 出力
 - **PCM バイトアラインメントバッファ**: 奇数バイトチャンクによるノイズ防止
 - 感情タグ（`[soft voice]`, `[warm]` 等の角括弧5種固定 — 一覧は `src/messages.js`）を自動解釈

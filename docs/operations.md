@@ -44,7 +44,12 @@ README から移設した、運用・チューニング系の詳細リファレ�
 
 Fish Audio の既定モデルは **S3-Pro**（`s3-pro`・2026-12-03 に聴き比べで決定。初回バイトの実測は約 245 ms、S2-Pro は約 320 ms）です。v7.5.0 から 2026-12-03 までは **S2-Pro** が既定でした。料金・感情タグ・ボイスクローンは S2.1 Pro と同じで、`[bracket]` + 自然言語タグ syntax をそのまま使います。タグなしの発話だと声質が暴走しやすいので、**全発話に必ず 1 個タグを入れる「アンカー方式」** で安定化しています。
 
-> **アップグレード時の注意**: TTS cache の key には model が含まれます。既定が `s3-pro` に変わると、それまでシードした固定フレーズ（filler）の PCM はヒットしなくなり、Fish Audio の live synthesis に戻ります（安全側で、音は出ます）。filler を事前シードに戻したい場合は、Fish Audio で合成した filler MP3 を**先に `s3-pro` で作り直してから** `node scripts/seed-tts-cache-from-fillers.js` を実行してください（[収録テイクのシード](#収録テイクのシード72--75)）。このリポジトリには filler MP3 を生成するツールはありません。seeder は MP3 の中身を確かめずに現在の model の key へ保存するので、`s2-pro` で合成した MP3 をそのまま再シードすると、古い model の声が `s3-pro` の音として再生されます（自分の声で収録したテイクは model に依存しないので、そのまま再シードして構いません）。以前の声のままにしたい場合は `FISH_AUDIO_MODEL=s2-pro`（または `config.json` の `tts.model`）を設定すれば、既存のシード済み PCM もそのまま使われます。
+> **アップグレード時の注意（既定 `s2-pro` → `s3-pro`）**
+>
+> - **既存の設置は自動では `s3-pro` に切り替わらないことがあります。** `meetmate init` は `config.json.example` をそのまま `config.json` に書くため、以前のバージョンで init した設置には `"tts": { "model": "s2-pro" }` が入っています。設定画面で最初に保存したとき（bootstrap 保存）も、その時点の既定値（`s2-pro`）が `tts.model` として `config.json` に書かれます。`config.json` の値は既定より優先されるので、この場合はアップグレード後も `s2-pro` のままです。確認方法: `config.json` の `tts.model` を見る（設定画面の TTS の詳細設定にも表示されます）。あわせて起動時の環境変数と `.env` の `FISH_AUDIO_MODEL` も確認してください（起動時の環境変数 > `config.json` > `.env` > 既定 の順に効きます）。`s3-pro` に移るには、設定画面で model を `s3-pro` にするか、`config.json` の `tts.model` を `s3-pro` に変えるか削除して、サーバーを再起動してください（restart-required）。
+> - **固定フレーズの cache**: TTS cache の key には model が含まれます。model が変わると、それまでシードした固定フレーズ（filler）の PCM はヒットせず Fish Audio の live synthesis に戻ります（安全側で、音は出ます）。さらに `tts.cache.prewarm`（既定で有効）の起動時処理が、現在の key に無い PCM を削除し、固定フレーズを新しい model で live 合成して cache し直します。filler の事前シードに戻したい場合は、Fish Audio で合成した filler MP3 を**先に新しい model で作り直してから** `node scripts/seed-tts-cache-from-fillers.js` を実行してください（[収録テイクのシード](#収録テイクのシード72--75)）。このリポジトリには filler MP3 を生成するツールはありません。seeder は MP3 の中身を確かめずに現在の model の key へ保存するので、古い model で合成した MP3 をそのまま再シードすると、古い声が新しい model の音として再生されます（自分の声で収録したテイクは model に依存しないので、そのまま再シードして構いません）。
+> - **設定画面でアップロードした音声クリップ**: クリップはアップロード時の model を記録しているので、model が変わると `stale` 扱いになり使われず、live synthesis に戻ります（ファイルは消えません）。新しい model 用に作ったクリップをアップロードし直すか、model を元に戻すと再び使われます。
+> - **以前の声に戻す**: `FISH_AUDIO_MODEL=s2-pro`（または `tts.model`）を設定して再起動します。アップロードしたクリップはそのまま再び使われます。シード済みの固定フレーズの PCM は、`s3-pro` で一度でも起動していれば prewarm で削除済みのことがあります。その場合は `s2-pro` で live 合成されて cache し直されるか、`s2-pro` 時代の MP3 から再シードしてください。
 
 ### 既定タグ運用
 

@@ -25,13 +25,24 @@ test("cache key changes with content inputs and ignores streaming-only inputs", 
 
 test("Fish cache identity defaults to s3-pro and never collides with s2-pro entries", () => {
   const base = { referenceId: "voice-a", sampleRate: 24_000, speed: 1 };
-  withEnv({ FISH_AUDIO_MODEL: undefined }, () => {
-    assert.equal(_test.synthesisIdentity(base).model, "s3-pro");
-    assert.equal(_test.cacheKey("[soft voice] はい。", base), _test.cacheKey("[soft voice] はい。", { ...base, model: "s3-pro" }));
-  });
-  withEnv({ FISH_AUDIO_MODEL: "s2-pro" }, () => {
-    assert.equal(_test.synthesisIdentity(base).model, "s2-pro");
-  });
+  // Isolated empty home: a developer's own config.json / .env cannot leak in.
+  const home = tempDir();
+  try {
+    withEnv({ AI_MEET_HOME: home, FISH_AUDIO_MODEL: undefined }, () => {
+      assert.equal(_test.synthesisIdentity(base).model, "s3-pro");
+      assert.equal(_test.cacheKey("[soft voice] はい。", base), _test.cacheKey("[soft voice] はい。", { ...base, model: "s3-pro" }));
+    });
+    withEnv({ AI_MEET_HOME: home, FISH_AUDIO_MODEL: "s2-pro" }, () => {
+      assert.equal(_test.synthesisIdentity(base).model, "s2-pro");
+    });
+    // A materialised config.json tts.model (e.g. from an older init) outranks the default.
+    fs.writeFileSync(path.join(home, "config.json"), `${JSON.stringify({ tts: { model: "s2-pro" } })}\n`);
+    withEnv({ AI_MEET_HOME: home, FISH_AUDIO_MODEL: undefined }, () => {
+      assert.equal(_test.synthesisIdentity(base).model, "s2-pro");
+    });
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
   assert.notEqual(
     _test.cacheKey("[soft voice] はい。", { ...base, model: "s2-pro" }),
     _test.cacheKey("[soft voice] はい。", { ...base, model: "s3-pro" }),

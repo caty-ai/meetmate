@@ -12,16 +12,26 @@ function readManifest() {
   return loadManifest(fs.readFileSync(manifestPath, "utf8"));
 }
 
+// Runs fn against an empty temporary home with FISH_AUDIO_MODEL unset, so a
+// developer's own config.json / .env cannot change provider or model.
 function withUnsetFishModel(fn) {
-  const hadModel = Object.prototype.hasOwnProperty.call(process.env, "FISH_AUDIO_MODEL");
-  const previousModel = process.env.FISH_AUDIO_MODEL;
+  const bootstrap = require("../src/settings/bootstrap");
+  const resolver = require("../src/settings/resolver");
+  const saved = { AI_MEET_HOME: process.env.AI_MEET_HOME, FISH_AUDIO_MODEL: process.env.FISH_AUDIO_MODEL };
+  const home = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "meetmate-seed-home-"));
+  const reset = () => { bootstrap.resetStartupForTest(); resolver.resetRuntimeForTest(); };
+  process.env.AI_MEET_HOME = home;
   delete process.env.FISH_AUDIO_MODEL;
+  reset();
   try {
     return fn();
   } finally {
-    if (hadModel) {
-      process.env.FISH_AUDIO_MODEL = previousModel;
+    for (const [name, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
     }
+    reset();
+    fs.rmSync(home, { recursive: true, force: true });
   }
 }
 
@@ -96,29 +106,33 @@ test("every manifest entry maps to one dedup decision and cache entries match un
   const manifest = readManifest();
   const params = { referenceId: "test-voice", sampleRate: 24_000, speed: 1.0, model: "s3-pro" };
 
-  const result = withUnsetFishModel(() => dedupByKey(manifest.entries, params));
-  const keys = result.items.map((item) => item.key);
+  withUnsetFishModel(() => {
+    const result = dedupByKey(manifest.entries, params);
+    const keys = result.items.map((item) => item.key);
 
-  assert.equal(result.items.length, manifest.entries.length);
-  assert.equal(result.unique.length + result.duplicates.length, manifest.entries.length);
-  assert.equal(result.unique.length, new Set(keys).size);
-  assert.equal(result.unique.length, new Set(manifest.entries.map((entry) => computeCacheKey(entry.text, params))).size);
+    assert.equal(result.items.length, manifest.entries.length);
+    assert.equal(result.unique.length + result.duplicates.length, manifest.entries.length);
+    assert.equal(result.unique.length, new Set(keys).size);
+    assert.equal(result.unique.length, new Set(manifest.entries.map((entry) => computeCacheKey(entry.text, params))).size);
+  });
 });
 
 test("dedupByKey keeps first manifest entry for duplicate cache keys", () => {
   const manifest = readManifest();
   const params = { referenceId: "test-voice", sampleRate: 24_000, speed: 1.0, model: "s3-pro" };
 
-  const result = withUnsetFishModel(() => dedupByKey(manifest.entries, params));
+  withUnsetFishModel(() => {
+    const result = dedupByKey(manifest.entries, params);
 
-  for (const duplicate of result.duplicates) {
-    const winnerIndex = manifest.entries.indexOf(duplicate.winner);
-    const skippedIndex = manifest.entries.indexOf(duplicate.entry);
-    assert.ok(winnerIndex >= 0);
-    assert.ok(skippedIndex > winnerIndex);
-    assert.equal(computeCacheKey(duplicate.winner.text, params), duplicate.key);
-    assert.equal(computeCacheKey(duplicate.entry.text, params), duplicate.key);
-  }
+    for (const duplicate of result.duplicates) {
+      const winnerIndex = manifest.entries.indexOf(duplicate.winner);
+      const skippedIndex = manifest.entries.indexOf(duplicate.entry);
+      assert.ok(winnerIndex >= 0);
+      assert.ok(skippedIndex > winnerIndex);
+      assert.equal(computeCacheKey(duplicate.winner.text, params), duplicate.key);
+      assert.equal(computeCacheKey(duplicate.entry.text, params), duplicate.key);
+    }
+  });
 });
 
 test("script key computation uses the exported TTS cache key logic", () => {
@@ -137,6 +151,17 @@ test("script key computation uses the exported TTS cache key logic", () => {
     );
     // The resolved model is part of the key, independent of process env.
     assert.notEqual(computeCacheKey(text, { ...params, model: "s2-pro" }), computeCacheKey(text, params));
+  });
+
+  // A non-default model is passed straight through to cacheKey, not via env:
+  // even with a conflicting FISH_AUDIO_MODEL the seeder key equals the s2-pro key.
+  withUnsetFishModel(() => {
+    const s2 = { ...params, model: "s2-pro" };
+    const expected = cacheKey(text, { referenceId: s2.referenceId, model: "s2-pro", sampleRate: s2.sampleRate, speed: s2.speed });
+    process.env.FISH_AUDIO_MODEL = "s1";
+    require("../src/settings/bootstrap").resetStartupForTest();
+    require("../src/settings/resolver").resetRuntimeForTest();
+    assert.equal(computeCacheKey(text, s2), expected);
   });
 });
 
