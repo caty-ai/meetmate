@@ -75,7 +75,8 @@ async function render(args) {
     sampleRate,
     referenceId: args.referenceId,
     speed: args.speed,
-    model: process.env.FISH_AUDIO_MODEL || "s3-pro",
+    // The same resolved value tts-fish.js sends as the request `model` header.
+    model: require("../../src/settings/resolver").getEffectiveValue("fish_audio_model"),
     wakeWord: args.wakeWord,
   };
   const manifest = { version: 1, sampleRate, params, assets: {} };

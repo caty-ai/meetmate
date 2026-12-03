@@ -25,9 +25,58 @@ function withUnsetFishModel(fn) {
   }
 }
 
-test("seed script defaults to the s3-pro model and honours FISH_AUDIO_MODEL", () => {
-  assert.equal(resolveTtsParams({ cli: { voiceId: "test-voice" }, env: {} }).model, "s3-pro");
-  assert.equal(resolveTtsParams({ cli: { voiceId: "test-voice" }, env: { FISH_AUDIO_MODEL: "s2-pro" } }).model, "s2-pro");
+test("seed script resolves the model with the runtime precedence plus --model on top", () => {
+  const { resolveSetting } = require("../src/settings/resolver");
+  const cli = { voiceId: "test-voice" };
+  const startup = (preDotenvEnv = {}, dotenvSeeds = {}) => ({ preDotenvEnv, dotenvSeeds });
+  const model = (options) => resolveTtsParams({ cli, env: {}, configExists: true, ...options }).model;
+  const configS2 = { tts: { model: "s2-pro" } };
+
+  // Registry default.
+  assert.equal(model({ startup: startup() }), "s3-pro");
+  // config.json tts.model alone is honoured (config-only rollback).
+  assert.equal(model({ config: configS2, startup: startup() }), "s2-pro");
+  // config beats a .env seed; a .env seed beats the default.
+  assert.equal(model({ config: configS2, startup: startup({}, { FISH_AUDIO_MODEL: "s1" }) }), "s2-pro");
+  assert.equal(model({ startup: startup({}, { FISH_AUDIO_MODEL: "s1" }) }), "s1");
+  // Launch env beats config.
+  assert.equal(model({ config: configS2, startup: startup({ FISH_AUDIO_MODEL: "s1" }) }), "s1");
+  // --model beats launch env and config.
+  assert.equal(model({ cli: { ...cli, model: "s3-pro" }, config: configS2, startup: startup({ FISH_AUDIO_MODEL: "s1" }) }), "s3-pro");
+  // Callers passing only `env` treat it as launch env.
+  assert.equal(resolveTtsParams({ cli, env: { FISH_AUDIO_MODEL: "s2-pro" } }).model, "s2-pro");
+
+  // Same answer as the runtime resolver for every non-CLI combination above.
+  for (const [config, launch, seed] of [
+    [null, {}, {}], [configS2, {}, {}], [configS2, {}, { FISH_AUDIO_MODEL: "s1" }],
+    [null, {}, { FISH_AUDIO_MODEL: "s1" }], [configS2, { FISH_AUDIO_MODEL: "s1" }, {}],
+  ]) {
+    assert.equal(
+      model({ config, startup: startup(launch, seed) }),
+      resolveSetting("fish_audio_model", config, startup(launch, seed)).value,
+    );
+  }
+});
+
+test("seed CLI honours config tts.model over a .env seed and warns about the recording model", (t) => {
+  const os = require("node:os");
+  const { spawnSync } = require("node:child_process");
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "meetmate-seed-model-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(home, "config.json"), `${JSON.stringify({ tts: { model: "s2-pro" } })}\n`);
+  fs.writeFileSync(path.join(home, ".env"), "FISH_AUDIO_MODEL=s1\n");
+  const env = { ...process.env, AI_MEET_HOME: home, TTS_CACHE_DIR: path.join(home, "cache") };
+  delete env.FISH_AUDIO_MODEL;
+  const run = (extraEnv = {}, args = []) => spawnSync(process.execPath, [
+    path.join(__dirname, "..", "scripts", "seed-tts-cache-from-fillers.js"), "--dry-run", "--voice-id", "test-voice", ...args,
+  ], { cwd: home, env: { ...env, ...extraEnv }, encoding: "utf8" });
+
+  const fromConfig = run();
+  assert.equal(fromConfig.status, 0, fromConfig.stderr);
+  assert.match(fromConfig.stdout, /model=s2-pro\n/);
+  assert.match(fromConfig.stdout, /must have been synthesised with s2-pro/);
+  assert.match(run({ FISH_AUDIO_MODEL: "s1" }).stdout, /model=s1\n/);
+  assert.match(run({ FISH_AUDIO_MODEL: "s1" }, ["--model", "s3-pro"]).stdout, /model=s3-pro\n/);
 });
 
 test("filler manifest parses and contains preset entries", () => {
@@ -81,10 +130,13 @@ test("script key computation uses the exported TTS cache key logic", () => {
       computeCacheKey(text, params),
       cacheKey(text, {
         referenceId: params.referenceId,
+        model: params.model,
         sampleRate: params.sampleRate,
         speed: params.speed,
       }),
     );
+    // The resolved model is part of the key, independent of process env.
+    assert.notEqual(computeCacheKey(text, { ...params, model: "s2-pro" }), computeCacheKey(text, params));
   });
 });
 

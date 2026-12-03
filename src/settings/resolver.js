@@ -517,6 +517,14 @@ function resetRuntimeForTest() {
   CACHE_INVALIDATORS.clear();
 }
 
+// Pure single-setting resolution with the runtime precedence, for offline
+// tools (e.g. the TTS cache seeder) that must agree with the server.
+function resolveSetting(id, config, startup) {
+  const entry = REGISTRY_BY_ID[id];
+  if (!entry) throw new Error(`unknown setting: ${id}`);
+  return resolveEntry(entry, config, startup);
+}
+
 module.exports = {
   buildEnvelope,
   getBootstrapSeedFields,
@@ -536,6 +544,7 @@ module.exports = {
   readPath,
   resolveDiagnostic,
   resolveDynamicSlackToken,
+  resolveSetting,
   registerCacheInvalidator,
   resetRuntimeForTest,
   setServerPort,

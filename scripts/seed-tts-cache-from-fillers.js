@@ -5,6 +5,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { envPath, configPath, ttsCacheDir, bundledAssetPath } = require("../src/paths");
+const { getStartup } = require("../src/settings/bootstrap");
+const { resolveSetting } = require("../src/settings/resolver");
 
 // Load .env exactly like src/server.js does: on the deploy host the voice id
 // lives in .env (FISH_AUDIO_VOICE_ID), not config.json — without this the
@@ -14,7 +16,6 @@ require("dotenv").config({ path: envPath() });
 const { cacheKey } = require("../src/tts-cache");
 
 const DEFAULT_SAMPLE_RATE = 24_000;
-const DEFAULT_MODEL = "s3-pro";
 const DEFAULT_PRESET_MANIFEST_PATH = bundledAssetPath("fillers", "manifest.json");
 const DEFAULT_CONFIG_PATH = configPath();
 const DEFAULT_CACHE_DIR = ttsCacheDir();
@@ -45,7 +46,14 @@ function loadManifest(input) {
   };
 }
 
-function resolveTtsParams({ cli = {}, env = process.env, config = null, configExists = false } = {}) {
+// The model follows the server's precedence exactly (os-env > config.json
+// tts.model > .env seed > registry default; see src/settings/resolver.js), with
+// --model on top. `startup` separates launch env from .env seeds; callers that
+// only pass `env` get it treated as launch env.
+function resolveTtsParams({
+  cli = {}, env = process.env, config = null, configExists = false,
+  startup = { preDotenvEnv: env, dotenvSeeds: {} },
+} = {}) {
   if (!configExists && !hasOwn(cli, "voiceId")) {
     throw new Error("config.json was not found; pass --voice-id explicitly so cache keys are not guessed");
   }
@@ -60,31 +68,18 @@ function resolveTtsParams({ cli = {}, env = process.env, config = null, configEx
     referenceId: hasOwn(cli, "voiceId") ? (cli.voiceId || null) : (agentVoiceId || env.FISH_AUDIO_VOICE_ID || null),
     sampleRate: cliSampleRate || parsePositiveInt(env.TTS_SAMPLE_RATE) || DEFAULT_SAMPLE_RATE,
     speed: hasOwn(cli, "speed") ? Number(cli.speed) : (hasOwn(env, "FISH_AUDIO_SPEED") ? Number(env.FISH_AUDIO_SPEED) : 1.0),
-    model: hasOwn(cli, "model") ? (cli.model || DEFAULT_MODEL) : (env.FISH_AUDIO_MODEL || DEFAULT_MODEL),
+    model: (hasOwn(cli, "model") && String(cli.model).trim())
+      || resolveSetting("fish_audio_model", config, startup).value,
   };
 }
 
-function withFishAudioModel(model, fn) {
-  const hadModel = hasOwn(process.env, "FISH_AUDIO_MODEL");
-  const previousModel = process.env.FISH_AUDIO_MODEL;
-  process.env.FISH_AUDIO_MODEL = model || DEFAULT_MODEL;
-  try {
-    return fn();
-  } finally {
-    if (hadModel) {
-      process.env.FISH_AUDIO_MODEL = previousModel;
-    } else {
-      delete process.env.FISH_AUDIO_MODEL;
-    }
-  }
-}
-
 function computeCacheKey(text, params, keyFn = cacheKey) {
-  return withFishAudioModel(params.model, () => keyFn(text, {
+  return keyFn(text, {
     referenceId: params.referenceId,
+    model: params.model,
     sampleRate: params.sampleRate,
     speed: params.speed,
-  }));
+  });
 }
 
 function dedupByKey(entries, params, keyFn = computeCacheKey) {
@@ -199,7 +194,7 @@ function main(argv = process.argv.slice(2)) {
   const manifestPath = cli.manifestPath ? path.resolve(cli.manifestPath) : DEFAULT_PRESET_MANIFEST_PATH;
   const configPath = cli.configPath ? path.resolve(cli.configPath) : DEFAULT_CONFIG_PATH;
   const { exists: configExists, config } = readConfig(configPath);
-  const params = resolveTtsParams({ cli, env: process.env, config, configExists });
+  const params = resolveTtsParams({ cli, env: process.env, config, configExists, startup: getStartup() });
   const manifest = loadManifest(fs.readFileSync(manifestPath, "utf8"));
   const deduped = dedupByKey(manifest.entries, params);
   const paths = {
@@ -209,6 +204,7 @@ function main(argv = process.argv.slice(2)) {
   const ffmpegBin = process.env.FFMPEG || "ffmpeg";
 
   console.log(`🎛️  TTS cache params: referenceId=${params.referenceId || "null"} sampleRate=${params.sampleRate} speed=${params.speed} model=${params.model}`);
+  console.log(`⚠️  The MP3s are stored as-is under model=${params.model} cache keys: any take synthesised by Fish Audio must have been synthesised with ${params.model}, or it will play in place of ${params.model} audio.`);
 
   for (const item of deduped.items) {
     if (item.type === "duplicate") {

@@ -22,7 +22,7 @@ The front [README](../README.md) covers what Meetmate is and how to try it. This
 - **OpenClaw Gateway integration** — full support for SOUL / memory / skills / tools
 - **Wake-word detection + barge-in** (interrupting the agent mid-speech)
 - **Low-latency STT** — Soniox `stt-rt-v5` by default; switch to Deepgram with `STT_PROVIDER=deepgram`
-- **Expressive TTS** — Fish Audio S2-Pro (emotion-tag anchor scheme keeps the voice stable)
+- **Expressive TTS** — Fish Audio S3-Pro by default (emotion-tag anchor scheme keeps the voice stable)
 - **Fixed-line TTS cache** — acks / pings / greetings / farewells play instantly from a PCM disk cache; pre-seeding with real recorded takes is supported
 - **Delegation harness** — heavy work is forcibly delegated to a background session so the front agent stays conversational ([#79](https://github.com/caty-ai/meetmate/issues/79); design spec: [deep-interview-79-delegation-harness.md](deep-interview-79-delegation-harness.md))
 - **Meeting chat posting** — `[[[chat: ...]]]` tags in LLM replies are posted to the meeting chat instead of being spoken
@@ -92,7 +92,7 @@ Optional variables (`PORT`, `AGENT_LANG`, Slack integration, …) and the full t
 
 ## Agent configuration (`config.json`)
 
-Agent ID / display name / wake words / fixed lines (greeting, ackVariants, progressPings, …) and the TTS / STT / Slack / Attendee settings are all collected here. `config.json.example` is already aligned with the emotion-tag anchor scheme (for S2-Pro), so copy it and fill in the variables.
+Agent ID / display name / wake words / fixed lines (greeting, ackVariants, progressPings, …) and the TTS / STT / Slack / Attendee settings are all collected here. `config.json.example` is already aligned with the emotion-tag anchor scheme, so copy it and fill in the variables.
 
 If wake-word recognition is unreliable, the **wake-calibrate** feature (`/calibrate`, enabled with `WAKE_CALIBRATE_ENABLED=1`) collects misrecognition variants from your real utterances in the browser. See [setup-guide.md](setup-guide.md).
 
@@ -162,7 +162,7 @@ Set `SONIOX_MAX_ENDPOINT_DELAY_MS=1000` in `.env` (when unset, the Soniox server
 Messages containing emojis or rare script characters are rejected with a 400 by the Attendee server ("Message cannot contain emojis or rare script characters."). Send-failure warnings go to `logs/meet-server.stderr.log` when running under the launchd/systemd service (with a plain `npm start` they appear on the terminal's stderr); check there first. (On a systemd install the unit appends app output to those files directly — `journalctl --user -u <label>` only shows service lifecycle lines, not these warnings.)
 
 **Q. The TTS voice is unstable or goes wild**
-The default Fish Audio model is `s3-pro` (S2-Pro before 2026-12-03). Fish models tend to destabilize on tag-less utterances, so the design assumes the "anchor scheme": one emotion tag in every utterance ([voice profile](operations.md#音声プロファイルtts)). If it is still unstable, `FISH_AUDIO_MODEL=s2-pro` (the previous default) or `FISH_AUDIO_MODEL=s1` rolls back immediately. The TTS cache is keyed by model, so pre-seeded filler clips must be re-seeded (`scripts/seed-tts-cache-from-fillers.js`) after upgrading.
+The default Fish Audio model is `s3-pro` (S2-Pro before 2026-12-03). Fish models tend to destabilize on tag-less utterances, so the design assumes the "anchor scheme": one emotion tag in every utterance ([voice profile](operations.md#音声プロファイルtts)). If it is still unstable, `FISH_AUDIO_MODEL=s2-pro` (the previous default) or `FISH_AUDIO_MODEL=s1` rolls back immediately. The TTS cache is keyed by model, so after upgrading, previously seeded filler clips simply miss and fall back to live synthesis. To pre-seed again, first re-create any Fish-synthesised filler MP3s with `s3-pro` (the repository has no tool that renders them), then run `scripts/seed-tts-cache-from-fillers.js`. Never re-seed takes synthesised with the old model: the seeder stores each MP3 as-is under the current model's key, so old-model audio would play as `s3-pro`.
 
 **Q. STT accuracy suddenly degraded**
 Set `STT_PROVIDER=deepgram` in `.env` and restart to switch to Deepgram immediately. For misrecognized names and jargon, add comma-separated entries to `SONIOX_CONTEXT_TERMS`.
