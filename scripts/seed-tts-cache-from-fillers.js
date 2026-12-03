@@ -14,7 +14,7 @@ require("dotenv").config({ path: envPath() });
 const { cacheKey } = require("../src/tts-cache");
 
 const DEFAULT_SAMPLE_RATE = 24_000;
-const DEFAULT_MODEL = "s2-pro";
+const DEFAULT_MODEL = "s3-pro";
 const DEFAULT_PRESET_MANIFEST_PATH = bundledAssetPath("fillers", "manifest.json");
 const DEFAULT_CONFIG_PATH = configPath();
 const DEFAULT_CACHE_DIR = ttsCacheDir();

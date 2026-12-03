@@ -10,7 +10,7 @@ const { createTtsCache, _test } = require("../src/tts-cache");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 test("cache key changes with content inputs and ignores streaming-only inputs", () => {
-  withEnv({ FISH_AUDIO_MODEL: "s2-pro" }, () => {
+  withEnv({ FISH_AUDIO_MODEL: "s3-pro" }, () => {
     const base = { referenceId: "voice-a", sampleRate: 24_000, speed: 1.0, latency: "balanced", apiKey: "a" };
     const key = _test.cacheKey("[soft voice] はい。", base);
 
@@ -21,6 +21,21 @@ test("cache key changes with content inputs and ignores streaming-only inputs", 
     assert.notEqual(_test.cacheKey("[soft voice] はい。", { ...base, sampleRate: 16_000 }), key);
     assert.notEqual(_test.cacheKey("[soft voice] はい。", { ...base, speed: 1.1 }), key);
   });
+});
+
+test("Fish cache identity defaults to s3-pro and never collides with s2-pro entries", () => {
+  const base = { referenceId: "voice-a", sampleRate: 24_000, speed: 1 };
+  withEnv({ FISH_AUDIO_MODEL: undefined }, () => {
+    assert.equal(_test.synthesisIdentity(base).model, "s3-pro");
+    assert.equal(_test.cacheKey("[soft voice] はい。", base), _test.cacheKey("[soft voice] はい。", { ...base, model: "s3-pro" }));
+  });
+  withEnv({ FISH_AUDIO_MODEL: "s2-pro" }, () => {
+    assert.equal(_test.synthesisIdentity(base).model, "s2-pro");
+  });
+  assert.notEqual(
+    _test.cacheKey("[soft voice] はい。", { ...base, model: "s2-pro" }),
+    _test.cacheKey("[soft voice] はい。", { ...base, model: "s3-pro" }),
+  );
 });
 
 test("Fish cache keys remain byte-compatible with the pre-provider identity payload", () => {

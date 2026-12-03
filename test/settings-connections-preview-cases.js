@@ -464,6 +464,29 @@ test("TTS preview buffers Fish PCM, strips disabled emotion tags, and returns a 
   assert.equal(logs.join("\n").includes("接続確認"), false);
 });
 
+test("Fish requests default to the s3-pro model and FISH_AUDIO_MODEL still overrides it", async (t) => {
+  const vendorCalls = [];
+  mockFishRequest(t, {
+    chunks: [Buffer.from([0, 0, 1, 0])],
+    onRequest(call) { vendorCalls.push(call); },
+  });
+  const document = { tts: { apiKey: SENTINEL, voiceId: "voice-33", sampleRate: 8_000, speed: 1 } };
+
+  const defaulted = fixture(t, document, { logger: { info() {} } });
+  const first = await invoke(defaulted.handler, "POST", "/api/settings/tts-preview", {
+    revision: defaulted.state.revision, text: "default model",
+  });
+  assert.equal(first.status, 200, first.bytes.toString());
+  assert.equal(vendorCalls[0].headers.model, "s3-pro");
+
+  const overridden = fixture(t, document, { logger: { info() {} } }, { preDotenvEnv: { FISH_AUDIO_MODEL: "s2-pro" } });
+  const second = await invoke(overridden.handler, "POST", "/api/settings/tts-preview", {
+    revision: overridden.state.revision, text: "env model",
+  });
+  assert.equal(second.status, 200, second.bytes.toString());
+  assert.equal(vendorCalls[1].headers.model, "s2-pro");
+});
+
 test("TTS preview rejects over-cap Fish synthesis via the real dispatcher", async (t) => {
   const vendorCalls = [];
   mockFishRequest(t, {
@@ -471,7 +494,7 @@ test("TTS preview rejects over-cap Fish synthesis via the real dispatcher", asyn
     onRequest(call) { vendorCalls.push(call); },
   });
   const { handler, state } = fixture(t, {
-    tts: { apiKey: SENTINEL, voiceId: "voice-33", model: "s2-pro", sampleRate: 8_000, speed: 1 },
+    tts: { apiKey: SENTINEL, voiceId: "voice-33", model: "s3-pro", sampleRate: 8_000, speed: 1 },
   }, { logger: { info() {} } });
 
   const res = await invoke(handler, "POST", "/api/settings/tts-preview", {

@@ -162,7 +162,7 @@ Set `SONIOX_MAX_ENDPOINT_DELAY_MS=1000` in `.env` (when unset, the Soniox server
 Messages containing emojis or rare script characters are rejected with a 400 by the Attendee server ("Message cannot contain emojis or rare script characters."). Send-failure warnings go to `logs/meet-server.stderr.log` when running under the launchd/systemd service (with a plain `npm start` they appear on the terminal's stderr); check there first. (On a systemd install the unit appends app output to those files directly — `journalctl --user -u <label>` only shows service lifecycle lines, not these warnings.)
 
 **Q. The TTS voice is unstable or goes wild**
-S2-Pro tends to destabilize on tag-less utterances, so the design assumes the "anchor scheme": one emotion tag in every utterance ([voice profile](operations.md#音声プロファイルtts)). If it is still unstable, `FISH_AUDIO_MODEL=s1` rolls back to the previous model immediately.
+The default Fish Audio model is `s3-pro` (S2-Pro before 2026-12-03). Fish models tend to destabilize on tag-less utterances, so the design assumes the "anchor scheme": one emotion tag in every utterance ([voice profile](operations.md#音声プロファイルtts)). If it is still unstable, `FISH_AUDIO_MODEL=s2-pro` (the previous default) or `FISH_AUDIO_MODEL=s1` rolls back immediately. The TTS cache is keyed by model, so pre-seeded filler clips must be re-seeded (`scripts/seed-tts-cache-from-fillers.js`) after upgrading.
 
 **Q. STT accuracy suddenly degraded**
 Set `STT_PROVIDER=deepgram` in `.env` and restart to switch to Deepgram immediately. For misrecognized names and jargon, add comma-separated entries to `SONIOX_CONTEXT_TERMS`.

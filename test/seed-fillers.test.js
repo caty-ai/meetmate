@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const { cacheKey } = require("../src/tts-cache");
-const { computeCacheKey, dedupByKey, loadManifest } = require("../scripts/seed-tts-cache-from-fillers");
+const { computeCacheKey, dedupByKey, loadManifest, resolveTtsParams } = require("../scripts/seed-tts-cache-from-fillers");
 
 const manifestPath = path.join(__dirname, "..", "assets", "fillers", "manifest.json");
 
@@ -25,6 +25,11 @@ function withUnsetFishModel(fn) {
   }
 }
 
+test("seed script defaults to the s3-pro model and honours FISH_AUDIO_MODEL", () => {
+  assert.equal(resolveTtsParams({ cli: { voiceId: "test-voice" }, env: {} }).model, "s3-pro");
+  assert.equal(resolveTtsParams({ cli: { voiceId: "test-voice" }, env: { FISH_AUDIO_MODEL: "s2-pro" } }).model, "s2-pro");
+});
+
 test("filler manifest parses and contains preset entries", () => {
   const manifest = readManifest();
 
@@ -40,7 +45,7 @@ test("filler manifest parses and contains preset entries", () => {
 
 test("every manifest entry maps to one dedup decision and cache entries match unique keys", () => {
   const manifest = readManifest();
-  const params = { referenceId: "test-voice", sampleRate: 24_000, speed: 1.0, model: "s2-pro" };
+  const params = { referenceId: "test-voice", sampleRate: 24_000, speed: 1.0, model: "s3-pro" };
 
   const result = withUnsetFishModel(() => dedupByKey(manifest.entries, params));
   const keys = result.items.map((item) => item.key);
@@ -53,7 +58,7 @@ test("every manifest entry maps to one dedup decision and cache entries match un
 
 test("dedupByKey keeps first manifest entry for duplicate cache keys", () => {
   const manifest = readManifest();
-  const params = { referenceId: "test-voice", sampleRate: 24_000, speed: 1.0, model: "s2-pro" };
+  const params = { referenceId: "test-voice", sampleRate: 24_000, speed: 1.0, model: "s3-pro" };
 
   const result = withUnsetFishModel(() => dedupByKey(manifest.entries, params));
 
@@ -69,7 +74,7 @@ test("dedupByKey keeps first manifest entry for duplicate cache keys", () => {
 
 test("script key computation uses the exported TTS cache key logic", () => {
   const text = "うんうん！ちょっと考えてみるね！";
-  const params = { referenceId: "test-voice", sampleRate: 24_000, speed: 1.0, model: "s2-pro" };
+  const params = { referenceId: "test-voice", sampleRate: 24_000, speed: 1.0, model: "s3-pro" };
 
   withUnsetFishModel(() => {
     assert.equal(

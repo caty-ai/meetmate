@@ -75,7 +75,7 @@ async function render(args) {
     sampleRate,
     referenceId: args.referenceId,
     speed: args.speed,
-    model: process.env.FISH_AUDIO_MODEL || "s2-pro",
+    model: process.env.FISH_AUDIO_MODEL || "s3-pro",
     wakeWord: args.wakeWord,
   };
   const manifest = { version: 1, sampleRate, params, assets: {} };
