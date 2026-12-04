@@ -4,14 +4,14 @@
   "generator_version": "repo-state-gen v1",
   "repo": "caty-ai/meetmate",
   "stamp_mode": "auto",
-  "generated_at": "2026-10-06T17:52:34Z",
-  "describes_commit": "8ff922caeef73afbe077442fa11fc44091ba230b",
-  "describes_commit_date": "2026-10-06T17:52:34Z",
+  "generated_at": "2026-12-04T03:45:35Z",
+  "describes_commit": "9e3518a727e4caa6650b84c6aa1132db82453d61",
+  "describes_commit_date": "2026-12-04T03:45:35Z",
   "branch": "main",
   "latest_tag": "v8.25.0",
   "latest_release_url": "https://github.com/caty-ai/meetmate/releases/tag/v8.25.0",
   "agents_entry": "AGENTS.md",
   "canonical_api": "https://api.github.com/repos/caty-ai/meetmate/commits/main",
-  "canonical_raw": "https://raw.githubusercontent.com/caty-ai/meetmate/8ff922caeef73afbe077442fa11fc44091ba230b/status.json",
+  "canonical_raw": "https://raw.githubusercontent.com/caty-ai/meetmate/9e3518a727e4caa6650b84c6aa1132db82453d61/status.json",
   "freshness_contract": "SHA comparison only; dates may only ever trigger distrust. Protocol: docs/repo-state/spec.md, section 'Reader protocol'."
 }
