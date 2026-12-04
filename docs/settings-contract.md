@@ -98,7 +98,7 @@ The allowlist below is complete. The compact type notation is directly translata
 | `fish_audio_api_key` | `tts.apiKey` | `secret` | basic | class-1 | restart-required | `FISH_AUDIO_API_KEY` | default |
 | `fish_audio_voice_id` | `tts.voiceId` | `str(256)` | basic | none | restart-required | `FISH_AUDIO_VOICE_ID` | default |
 | `tts_provider` | `tts.provider` | `enum(fish-audio,elevenlabs,openai-compatible)` / `fish-audio` | basic | none | restart-required | `TTS_PROVIDER` | default |
-| `fish_audio_model` | `tts.model` | `str(128)` / `s2-pro` | detail | none | restart-required | `FISH_AUDIO_MODEL` | default |
+| `fish_audio_model` | `tts.model` | `str(128)` / `s3-pro` | detail | none | restart-required | `FISH_AUDIO_MODEL` | default |
 | `fish_audio_speed` | `tts.speed` | `num(0.5,2)` / `1` | detail | none | restart-required | `FISH_AUDIO_SPEED` | default |
 | `fish_audio_latency` | `tts.latency` | `enum(normal,balanced,low)` / `balanced` | detail | none | restart-required | `FISH_AUDIO_LATENCY` | default |
 | `elevenlabs_api_key` | `tts.elevenlabs.apiKey` | `secret` | basic | class-1 | restart-required | `ELEVENLABS_API_KEY` | default |
@@ -578,7 +578,7 @@ Template tests parse both examples, assert the deny paths are absent, seed disti
 User audio lives only under `<resolved-home>/assets/settings-audio/`; bundled package assets remain read-only and are never overwritten, renamed, or deleted. The only metadata store is the existing `config.json`, under registry-owned `audio.clips[]`. Each strict record has every field below and no others:
 
 ```json
-{"id":"550e8400-e29b-41d4-a716-446655440000","role":"ack","text":"[soft voice] 了解です。","sourceRelativePath":"assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.mp3","pcmRelativePath":"assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.pcm","sourceSha256":"64 lowercase hex","pcmSha256":"64 lowercase hex","cacheKey":"64 lowercase hex","referenceId":"voice-id-or-null","model":"s2-pro","sampleRate":24000,"speed":1,"durationMs":1200,"sourceBytes":12345,"pcmBytes":57600,"createdAt":"UTC RFC 3339"}
+{"id":"550e8400-e29b-41d4-a716-446655440000","role":"ack","text":"[soft voice] 了解です。","sourceRelativePath":"assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.mp3","pcmRelativePath":"assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.pcm","sourceSha256":"64 lowercase hex","pcmSha256":"64 lowercase hex","cacheKey":"64 lowercase hex","referenceId":"voice-id-or-null","model":"s3-pro","sampleRate":24000,"speed":1,"durationMs":1200,"sourceBytes":12345,"pcmBytes":57600,"createdAt":"UTC RFC 3339"}
 ```
 
 `role` is one of `ack|progress|greeting|farewell|timeout`; both paths are server-generated, relative to resolved home, and must resolve beneath the managed directory. `referenceId` is a trimmed string or `null`; `model` is a nonempty trimmed string; `sampleRate`/`speed` satisfy the registry; sizes/duration are nonnegative integers. API/GET clip views add the required computed booleans `stale` and `playable`; these two members are never persisted.
@@ -594,7 +594,7 @@ Runtime lookup is only for an exact `role` plus current `cacheKey`. If multiple 
 Audio-upload success is exactly:
 
 ```json
-{"clip":{"id":"550e8400-e29b-41d4-a716-446655440000","role":"ack","text":"[soft voice] 了解です。","sourceRelativePath":"assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.mp3","pcmRelativePath":"assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.pcm","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","pcmSha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","cacheKey":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","referenceId":null,"model":"s2-pro","sampleRate":24000,"speed":1,"durationMs":1200,"sourceBytes":12345,"pcmBytes":57600,"createdAt":"2026-08-25T00:00:00.000Z","stale":false,"playable":true},"revision":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}
+{"clip":{"id":"550e8400-e29b-41d4-a716-446655440000","role":"ack","text":"[soft voice] 了解です。","sourceRelativePath":"assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.mp3","pcmRelativePath":"assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.pcm","sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","pcmSha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","cacheKey":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","referenceId":null,"model":"s3-pro","sampleRate":24000,"speed":1,"durationMs":1200,"sourceBytes":12345,"pcmBytes":57600,"createdAt":"2026-08-25T00:00:00.000Z","stale":false,"playable":true},"revision":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}
 ```
 
 ### TTS preview

@@ -9,7 +9,7 @@ README から移設した、運用・チューニング系の詳細リファレ�
 - [音声プロファイル（TTS）](#音声プロファイルtts)
 - [緊急 rollback 用 env](#緊急-rollback-用-env)
 - [委譲強制ハーネス（#79）](#委譲強制ハーネス79)
-- [実収録テイクのシード（#72 / #75）](#実収録テイクのシード72--75)
+- [収録テイクのシード（#72 / #75）](#収録テイクのシード72--75)
 - [LCM（Lossless Context Management）](#lcmlossless-context-management)
 
 ## LLM プロバイダ
@@ -42,7 +42,18 @@ README から移設した、運用・チューニング系の詳細リファレ�
 
 ## 音声プロファイル（TTS）
 
-v7.5.0 以降、Fish Audio **S2-Pro** をデフォルトモデルにしています。S2-Pro は `[bracket]` + 自然言語タグ syntax を使い、タグなしの発話だと声質が暴走しやすいので、**全発話に必ず 1 個タグを入れる「アンカー方式」** で安定化しています。
+Fish Audio の既定モデルは **S3-Pro**（`s3-pro`・2026-12-03 に聴き比べで決定。初回バイトの実測は約 245 ms、S2-Pro は約 320 ms）です。v7.5.0 から 2026-12-03 までは **S2-Pro** が既定でした。料金・感情タグ・ボイスクローンは S2.1 Pro と同じで、`[bracket]` + 自然言語タグ syntax をそのまま使います。タグなしの発話だと声質が暴走しやすいので、**全発話に必ず 1 個タグを入れる「アンカー方式」** で安定化しています。
+
+> **アップグレード時の注意（既定 `s2-pro` → `s3-pro`）**
+>
+> - **既存の設置は自動では `s3-pro` に切り替わらないことがあります。** `meetmate init` は `config.json.example` をそのまま `config.json` に書くため、以前のバージョンで init した設置には `"tts": { "model": "s2-pro" }` が入っています。設定画面で最初に保存したとき（bootstrap 保存）も、その時点の既定値（`s2-pro`）が `tts.model` として `config.json` に書かれます。`config.json` の値は既定より優先されるので、この場合はアップグレード後も `s2-pro` のままです。model は **起動時の環境変数 `FISH_AUDIO_MODEL` > `config.json` の `tts.model`（設定画面で保存する値）> `.env` の `FISH_AUDIO_MODEL` > 既定** の順に決まります。`s3-pro` に移る手順:
+>   1. 3 か所すべてを確認します: サーバーを起動する環境（シェル・launchd / systemd の unit など）の `FISH_AUDIO_MODEL`、`config.json` の `tts.model`（設定画面の TTS 詳細設定）、`.env` の `FISH_AUDIO_MODEL`。
+>   2. `s2-pro` になっているものはすべて `s3-pro` に変えるか外します。`tts.model` だけを削除すると `.env` の値が効くので、`.env` も確認してください。
+>   3. サーバーを再起動します（restart-required）。
+>   4. 実際に使われている model を確認します: サーバーのマシン上で `curl -s http://localhost:5005/api/settings`（port は設定に合わせる）の `effective.fish_audio_model` が実行中の値、`sources.fish_audio_model` がその出どころ（`os-env` / `config` / `.env-seed` / `default`）です。設定画面でも Fish の model 欄に出どころのバッジが表示され、起動時の環境変数が上書きしているときはその旨が表示されます。
+> - **固定フレーズの cache**: TTS cache の key には model が含まれます。model が変わると、それまでシードした固定フレーズ（filler）の PCM はヒットせず Fish Audio の live synthesis に戻ります（安全側で、音は出ます）。さらに `tts.cache.prewarm`（既定で有効）が、会議ごとに挨拶が終わった後に動き、現在の key に無い PCM を削除して、固定フレーズを新しい model で live 合成して cache し直します（サーバーの起動時ではなく、新しい model で最初の会議を行ったときに削除されます）。filler の事前シードに戻したい場合は、Fish Audio で合成した filler MP3 を**先に新しい model で作り直してから** `node scripts/seed-tts-cache-from-fillers.js` を実行してください（[収録テイクのシード](#収録テイクのシード72--75)）。このリポジトリには filler MP3 を生成するツールはありません。seeder は MP3 の中身を確かめずに現在の model の key へ保存するので、古い model で合成した MP3 をそのまま再シードすると、古い声が新しい model の音として再生されます（自分の声で収録したテイクは model に依存しないので、そのまま再シードして構いません）。
+> - **設定画面でアップロードした音声クリップ**: クリップはアップロード時の model を記録しているので、model が変わると `stale` 扱いになり使われず、live synthesis に戻ります（ファイルは消えません）。新しい model 用に作ったクリップをアップロードし直すか、model を元に戻すと再び使われます。
+> - **以前の声に戻す**: 上の優先順位に従って実行値が `s2-pro` になるように設定し（例: `config.json` の `tts.model` を `s2-pro` にし、起動時の環境変数に別の値が無いことを確認）、再起動して `effective.fish_audio_model` を確認します。アップロードしたクリップはそのまま再び使われます。シード済みの固定フレーズの PCM が確実にそのまま残るのは、`s3-pro` で会議を一度も行う前に戻した場合です。`s3-pro` で会議を行った後は、prewarm（既定で有効）が古い PCM を削除していることがあります（削除は best effort で、cache や prewarm が無効なら残ります）。残っていなければ、`s2-pro` で live 合成されて cache し直されるか、`s2-pro` 時代の MP3 から再シードしてください。
 
 ### 既定タグ運用
 
@@ -57,6 +68,7 @@ v7.5.0 以降、Fish Audio **S2-Pro** をデフォルトモデルにしていま
 
 | env | 効果 |
 |---|---|
+| `FISH_AUDIO_MODEL=s2-pro` | 以前の既定 S2-Pro model に戻す（`s2.1-pro` も指定可） |
 | `FISH_AUDIO_MODEL=s1` | S1 model に戻す |
 | `TTS_SAMPLE_RATE=16000` | 出力を旧 16kHz に戻す |
 | `FISH_AUDIO_SPEED=0.9` | speech rate を 0.9 に（既定 1.0） |
@@ -103,9 +115,9 @@ metrics は `logs/metrics.jsonl` に JSONL 追記、集計は `node scripts/aggr
 
 運用マシン上で `node scripts/seed-tts-cache-from-fillers.js` を実行すると、`assets/fillers/manifest.json` の実収録 mp3（相槌 ack 7種＋progress ping 3種＋退出 farewell＋greeting＋timeout の計13ユニーク文言）から `assets/tts-cache/*.pcm` を事前生成します。`.env` は `src/server.js` と同じ方法で自動ロードされます。`config.json` がない環境では、誤った cache key を作らないため `--voice-id <id>` を明示してください。
 
-cache key は `voiceId` / `FISH_AUDIO_SPEED` / `FISH_AUDIO_MODEL` / `TTS_SAMPLE_RATE` の影響を受けます。いずれかを変えた後は再実行しないと古い seeded PCM はヒットせず、Fish Audio の live synthesis へ静かに戻ります。`config.json` の `agent.ackVariants` / `progressPings` / `exitFarewell` / `greeting` / `timeoutFallback` には、manifest 内のテキストを文字・句読点まで完全一致（感情タグなしのプレーン文言）で入れてください。
+cache key は `voiceId` / `FISH_AUDIO_SPEED` / `FISH_AUDIO_MODEL` / `TTS_SAMPLE_RATE` の影響を受けます。いずれかを変えた後は再実行しないと古い seeded PCM はヒットせず、Fish Audio の live synthesis へ静かに戻ります。ただし model を変えた場合（既定が `s2-pro` から `s3-pro` に変わったバージョンへのアップグレードを含む）は、Fish Audio で合成した MP3 を新しい model で作り直してから再実行してください。seeder は MP3 をそのまま現在の model の key に保存するため、古い model で合成した MP3 を再シードすると古い声が新しい model の音として再生されます。model は実行時と同じ優先順位（起動時の環境変数 > `config.json` の `tts.model` > `.env` > 既定）で決まり、`--model` で上書きできます。`config.json` の `agent.ackVariants` / `progressPings` / `exitFarewell` / `greeting` / `timeoutFallback` には、manifest 内のテキストを文字・句読点まで完全一致（感情タグなしのプレーン文言）で入れてください。
 
-起動時（`tts.cache.prewarm=true` のとき）には、現在の設定で使う固定フレーズの cache key 集合に無い `<64hex>.pcm` を自動削除します（#238）。対象は cache dir 直下の通常ファイルのみで、symlink・サブディレクトリ・`.pcm.tmp-*` は触りません。削除候補があるときだけ `🧹 TTS cache prune plan: …` と `🧹 TTS cache pruned …` の2行がログに出ます。voice / model / sample rate / `sourceSampleRate`（#234）を変えた後の古い PCM はこれで片付きます。固定フレーズのリストが空の場合は削除しません。注意: 複数の meetmate インスタンスが同じ `TTS_CACHE_DIR` を別の voice / provider で共有すると、起動のたびに互いのエントリを消し合います（音が出なくなることはなく、次回利用時に再生成されます）。避けたい場合は instance ごとに `TTS_CACHE_DIR` を分けるか `tts.cache.prewarm=false` にしてください。seed script の `--voice-id` を実行時 voice と違う値にした場合も同様に削除されます。
+会議ごとに挨拶が終わった後（`tts.cache.prewarm=true` のとき）には、現在の設定で使う固定フレーズの cache key 集合に無い `<64hex>.pcm` を自動削除します（#238）。対象は cache dir 直下の通常ファイルのみで、symlink・サブディレクトリ・`.pcm.tmp-*` は触りません。削除候補があるときだけ `🧹 TTS cache prune plan: …` と `🧹 TTS cache pruned …` の2行がログに出ます。voice / model / sample rate / `sourceSampleRate`（#234）を変えた後の古い PCM はこれで片付きます。固定フレーズのリストが空の場合は削除しません。注意: 複数の meetmate インスタンスが同じ `TTS_CACHE_DIR` を別の voice / provider で共有すると、会議のたびに互いのエントリを消し合います（音が出なくなることはなく、次回利用時に再生成されます）。避けたい場合は instance ごとに `TTS_CACHE_DIR` を分けるか `tts.cache.prewarm=false` にしてください。seed script の `--voice-id` を実行時 voice と違う値にした場合も同様に削除されます。
 
 ## LCM（Lossless Context Management）
 

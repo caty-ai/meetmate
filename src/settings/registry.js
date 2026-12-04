@@ -215,7 +215,7 @@ const SETTINGS_REGISTRY = Object.freeze([
   d("fish_audio_api_key", "tts.apiKey", secret, { ux: "basic", credential: "class-1", envAlias: "FISH_AUDIO_API_KEY", requiredWhen: { setting: "tts_provider", equals: "fish-audio" }, visibleWhen: { id: "tts_provider", value: "fish-audio" } }),
   d("fish_audio_voice_id", "tts.voiceId", trimmedString(256), { ux: "basic", envAlias: "FISH_AUDIO_VOICE_ID", requiredWhen: { setting: "tts_provider", equals: "fish-audio" }, visibleWhen: { id: "tts_provider", value: "fish-audio" } }),
   d("tts_provider", "tts.provider", z.enum(["fish-audio", "elevenlabs", "openai-compatible"]), { ux: "basic", envAlias: "TTS_PROVIDER", defaultValue: "fish-audio" }),
-  d("fish_audio_model", "tts.model", trimmedString(128), { envAlias: "FISH_AUDIO_MODEL", defaultValue: "s2-pro", visibleWhen: { id: "tts_provider", value: "fish-audio" } }),
+  d("fish_audio_model", "tts.model", trimmedString(128), { envAlias: "FISH_AUDIO_MODEL", defaultValue: "s3-pro", visibleWhen: { id: "tts_provider", value: "fish-audio" } }),
   d("fish_audio_speed", "tts.speed", number(0.5, 2), { envAlias: "FISH_AUDIO_SPEED", defaultValue: 1, visibleWhen: { id: "tts_provider", value: "fish-audio" } }),
   d("fish_audio_latency", "tts.latency", z.enum(["normal", "balanced", "low"]), { envAlias: "FISH_AUDIO_LATENCY", defaultValue: "balanced", visibleWhen: { id: "tts_provider", value: "fish-audio" } }),
   d("elevenlabs_api_key", "tts.elevenlabs.apiKey", secret, { ux: "basic", credential: "class-1", envAlias: "ELEVENLABS_API_KEY", requiredWhen: { setting: "tts_provider", equals: "elevenlabs" }, visibleWhen: { id: "tts_provider", value: "elevenlabs" } }),

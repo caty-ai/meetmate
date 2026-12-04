@@ -197,12 +197,13 @@ async function _synthesizeOnce(text, options = {}) {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
           "Content-Length": Buffer.byteLength(body),
-          // FISH_AUDIO_MODEL env (default "s2-pro") controls which Fish Audio
-          // engine handles synthesis. Known values: "s2-pro" (current default,
-          // Qwen3-4B backbone, more natural Japanese delivery, chosen 2026-05-04
-          // after live A/B vs s1), "s1" (older, fallback for emergency rollback).
-          // env is kept as an escape hatch only — change the default below for
-          // permanent moves so there is one source of truth.
+          // FISH_AUDIO_MODEL env / tts.model (default "s3-pro") controls which
+          // Fish Audio engine handles synthesis. "s3-pro" became the default
+          // on 2026-12-03 after a listening comparison (measured first byte
+          // ~245 ms vs ~320 ms for s2-pro). "s2.1-pro", "s2-pro" (the default
+          // from 2026-05-04) and "s1" remain valid rollback values. env is kept
+          // as an escape hatch only — change the registry default for permanent
+          // moves so there is one source of truth.
           model: getEffectiveValue("fish_audio_model"),
         },
       },

@@ -177,7 +177,7 @@
     "provider": "fish-audio",
     "apiKey": "",
     "voiceId": "",
-    "model": "s2-pro",
+    "model": "s3-pro",
     "speed": 1,
     "latency": "balanced",
     "sampleRate": 24000,

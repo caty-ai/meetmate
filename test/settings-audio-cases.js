@@ -49,7 +49,7 @@ function baseConfig(overrides = {}) {
       exitFarewell: "失礼します",
       timeoutFallback: "時間がかかっています",
     },
-    tts: { voiceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1, cache: { enabled: true } },
+    tts: { voiceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1, cache: { enabled: true } },
     audio: { clips: [] },
     ...overrides,
   };
@@ -191,7 +191,7 @@ function hashDirectory(directory) {
 
 function clipRecord({
   id = crypto.randomUUID(), role = "ack", text = "了解です", createdAt = "2026-08-27T00:00:00.000Z",
-  pcm = PCM, source = MP3, identity = { referenceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1 },
+  pcm = PCM, source = MP3, identity = { referenceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1 },
 } = {}) {
   return {
     id,
@@ -575,12 +575,12 @@ test("T12-09 runtime chooses newest then lexical id and works without any seeder
   installClip(setup.directory, second, MP3, secondPcm);
 
   const selected = lookupManagedPcm({
-    role: "ack", text: "了解です", referenceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1,
+    role: "ack", text: "了解です", referenceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1,
   });
   assert.equal(selected.clip.id, lowId);
   assert.deepEqual(selected.pcm, secondPcm);
   assert.equal(lookupManagedPcm({
-    role: "progress", text: "了解です", referenceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1,
+    role: "progress", text: "了解です", referenceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1,
   }), null);
 
   const cacheDir = path.join(setup.directory, "assets", "tts-cache-never-seeded");
@@ -591,7 +591,7 @@ test("T12-09 runtime chooses newest then lexical id and works without any seeder
   });
   const emitted = [];
   await cache.synthesize("了解です", {
-    role: "ack", referenceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1,
+    role: "ack", referenceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1,
     onAudio: (chunk) => emitted.push(Buffer.from(chunk)),
   });
   assert.equal(syntheses, 0);
@@ -702,7 +702,7 @@ test("T12-09 clip views become stale for text, reference, model, rate, and speed
   const clip = clipRecord();
   const setup = fixture(t, baseConfig({ audio: { clips: [clip] } }));
   installClip(setup.directory, clip);
-  const identity = { referenceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1 };
+  const identity = { referenceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1 };
   assert.equal(projectClipViews([clip], setup.directory, identity)[0].stale, false);
   for (const [label, record, nextIdentity] of [
     ["text", { ...clip, text: "別の文" }, identity],
@@ -730,7 +730,7 @@ test("T12-09 pending restart TTS edits keep running-format clips current until r
   assert.equal(clip.speed, 1);
   assert.equal(clip.stale, false);
   assert.equal(lookupManagedPcm({
-    role: "ack", text: "了解です", referenceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1,
+    role: "ack", text: "了解です", referenceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1,
   }).clip.id, clip.id);
 
   const committed = readConfigState(setup.runtimeStartup.configPath);
@@ -739,7 +739,7 @@ test("T12-09 pending restart TTS edits keep running-format clips current until r
   const afterRestart = JSON.parse((await invoke(setup.handler, request("GET", "/api/settings", "", { host: "localhost:5005" }))).body);
   assert.equal(afterRestart.fields.audio_clips[0].stale, true);
   assert.equal(lookupManagedPcm({
-    role: "ack", text: "了解です", referenceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1,
+    role: "ack", text: "了解です", referenceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1,
   }), null);
 });
 
@@ -762,7 +762,7 @@ test("T12-09 stale, missing, hash-invalid, invalid PCM, and playback errors fall
       synthesizeFn: async (_text, options) => { syntheses += 1; options.onAudio(Buffer.from([9, 10])); },
     });
     await cache.synthesize("了解です", {
-      role: "ack", referenceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1,
+      role: "ack", referenceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1,
       onAudio: (chunk) => emitted.push(Buffer.from(chunk)),
     });
     assert.equal(syntheses, 1, variant.name);
@@ -780,7 +780,7 @@ test("T12-09 stale, missing, hash-invalid, invalid PCM, and playback errors fall
     synthesizeFn: async (_text, options) => { syntheses += 1; options.onAudio(Buffer.from([9, 10])); },
   });
   await cache.synthesize("了解です", {
-    role: "ack", referenceId: "voice-a", model: "s2-pro", sampleRate: 24_000, speed: 1,
+    role: "ack", referenceId: "voice-a", model: "s3-pro", sampleRate: 24_000, speed: 1,
     onAudio: () => { calls += 1; if (calls === 1) throw new Error("playback failed"); },
   });
   assert.equal(syntheses, 1);

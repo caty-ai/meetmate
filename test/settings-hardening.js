@@ -243,7 +243,7 @@ test("T12-01 registry metadata and generated mutation/effective surfaces deep-ma
     sourceRelativePath: "assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.mp3",
     pcmRelativePath: "assets/settings-audio/550e8400-e29b-41d4-a716-446655440000.pcm",
     sourceSha256: "a".repeat(64), pcmSha256: "b".repeat(64), cacheKey: "c".repeat(64),
-    referenceId: null, model: "s2-pro", sampleRate: 24000, speed: 1,
+    referenceId: null, model: "s3-pro", sampleRate: 24000, speed: 1,
     durationMs: 1, sourceBytes: 1, pcmBytes: 2, createdAt: "2026-08-27T00:00:00.000Z",
   };
   assert.equal(REGISTRY_BY_ID.audio_clips.schema.safeParse([{ ...clip, text: "😀".repeat(4096) }]).success, true);
