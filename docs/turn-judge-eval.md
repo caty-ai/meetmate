@@ -1,10 +1,13 @@
-# Offline eval: jev reply trigger (#267)
+# Offline eval: reply trigger (#267, #300)
+
+Everything up to "Honest reading" is about Jev alone (#267). Gemini Decision 2, asked first
+since #300, is in the last section.
 
 Manual, offline evaluation of `src/turn-judge.js` for `agent.replyTrigger: "jev"`.
 It is never part of `make test`; unit tests stub `fetch`.
 
 - Set: `test/fixtures/turn-judge/eval-set.jsonl`, 101 rows. 81 are synthetic and 20 are live.
-- Results: `test/fixtures/turn-judge/eval-results-report.json` (held-out half, the reported numbers) and `eval-results-tune.json` (tune half). Both use the frozen v3 wording on the re-anonymised set.
+- Results (Jev): `test/fixtures/turn-judge/eval-results-report.json` (held-out half, the reported numbers) and `eval-results-tune.json` (tune half). Both use the frozen v3 wording on the re-anonymised set.
 - Tool: `tools/eval-turn-judge.mjs`. It calls the real `judgeTurn()` and builds the request state the same way the pipeline does: the last 6 person lines plus Caty's last 2 lines, with speakers sent as pseudonyms (`参加者A`, `unknown`). Thresholds and timeout are read from the registry defaults (0.75 / 0.75 / 800 ms).
 - Run: `<wrapper that exports TYPESAFE_API_KEY> node tools/eval-turn-judge.mjs --split report --runs 3 --out …`. Each row is judged 3 times. The runs were made from the Mac in Japan on 2026-10-01 (JST).
 
@@ -117,3 +120,34 @@ The confusion tables count individual calls. Rows are the label; columns are the
 - **The sample is small.** The live rows come from one person in 1:1 calls (9 rows on the report half), so the live percentages have wide error bars. A multi-person live meeting with attribution has not been measured yet; that is Done-when item 7 (a live check with the owner).
 - **Latency was measured from the Mac.** The live service runs on the VPS, which is outside Japan. Its latency to `api.typesafe.ai` was not measured here. The judge timeout (800 ms) bounds the worst case at +300 ms.
 - **Labels are one annotator's reading of the context** (the implementer's). No rows were dropped after the runs, and the thresholds were not touched.
+
+## Gemini Decision 2 (#300)
+
+- Result: `test/fixtures/turn-judge/eval-results-report-d2.json`, held-out half, 49 rows × 3 calls, 2026-12-26, from a server outside Japan.
+- Run: `<wrapper that exports GEMINI_DECISION_API_KEY> node tools/eval-turn-judge.mjs --provider d2 --split report --runs 3 --out …`. `--provider chain` runs the production order (Decision 2, then Jev) and needs both keys. The default is `jev`. With Decision 2 the tool waits 600 ms between calls, because the free tier allows 50k tokens a minute.
+- **Data use:** the set is anonymised. On the free Gemini API tier, Google may use inputs to improve its products. In production, meeting lines are sent there when the key is set.
+- **Thresholds:** addressed 0.25, finished 0.80, chosen on the tune half only. The question wording is the one tuned for Jev; it was not re-tuned.
+
+All 49 rows, 147 calls:
+
+| label \ decision | speak | wait | ignore |
+|---|---|---|---|
+| speak | 42 | 0 | 0 |
+| wait | 0 | 21 | 6 |
+| ignore | 3 | 0 | 75 |
+
+| Metric | Decision 2 | Jev (above) |
+|---|---|---|
+| Correct decision | 93.9% (138/147) | 90.5% (133/147) |
+| **Spoke when it should not** | **2.9% (3/105)** | 0.0% (0/105) |
+| Silent when it should speak | 0.0% (0/42) | 0.0% (0/42) |
+| Wait on a speak row | 0.0% (0/42) | 19.0% (8/42) |
+| Rows that flipped across 3 calls | 0 of 49 | 1 of 49 |
+| Judge time | p50 125 ms, p95 252 ms, max 328 ms | p50 289 ms, p90 372 ms (speak/ignore calls) |
+
+- **Decision 2 answers sooner but interrupted once.** It no longer makes people wait 3 s on complete requests. The price is one false-speak row, `syn-044-u` (`はい、昨日確認しました`, a reply between two people with no speaker labels): addressed 0.29 on all 3 calls, just over the 0.25 threshold. The labelled row `syn-044` was correct. The rate is within the ≤ 5% bar.
+- The other misses are `live-003` and `live-005`, the same two `wait` rows Jev ignored. They are silences, not interruptions.
+- The thresholds were not changed after these results.
+- **Chain:** one run over the same 49 rows gave 46 correct (93.9%), with the same three misses. Decision 2 answered all 49 calls, so this run did not exercise the fallback; `test/decision-client.test.js` covers it.
+- The latency columns come from different places and dates, so they are not a like-for-like comparison. No Decision 2 call reached 400 ms, its share of the 800 ms budget when Jev is available.
+- The emotion judgements have no labelled set. Their accuracy with Decision 2 was not measured.

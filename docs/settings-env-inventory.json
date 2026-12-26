@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "extractionCommand": "grep -rhoE 'process\\.env\\.[A-Z0-9_]+' src/ bin/ | sort -u",
-  "baselineUniqueDirectCount": 100,
+  "baselineUniqueDirectCount": 101,
   "classificationEnums": {
     "ux": [
       "basic",
@@ -367,6 +367,16 @@
       "credentialClass": "none",
       "handling": "ordinary-setting",
       "remainingDirectReads": 0
+    },
+    {
+      "name": "GEMINI_DECISION_API_KEY",
+      "references": [
+        "src/decision-client.js:85"
+      ],
+      "ux": "hidden",
+      "credentialClass": "class-1-external-vendor",
+      "handling": "lazy-emotion-judge-env-only",
+      "remainingDirectReads": 1
     },
     {
       "name": "JOIN_SHARED_TOKEN",
@@ -875,13 +885,12 @@
     {
       "name": "TYPESAFE_API_KEY",
       "references": [
-        "src/emotion/jev.js:7",
-        "src/turn-judge.js:98"
+        "src/decision-client.js:86"
       ],
       "ux": "hidden",
       "credentialClass": "class-1-external-vendor",
       "handling": "lazy-emotion-judge-env-only",
-      "remainingDirectReads": 2
+      "remainingDirectReads": 1
     },
     {
       "name": "WAKE_CALIBRATE_ENABLED",

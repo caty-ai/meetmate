@@ -2153,7 +2153,7 @@ function createPipeline(session, turnState, onAudio, config, options = {}) {
     const score = (value) => (typeof value === "number" && Number.isFinite(value) ? value : null);
     const shown = (value) => (score(value) === null ? "-" : score(value).toFixed(2));
     const latencyMs = Number.isFinite(result?.latencyMs) ? Math.max(0, Math.round(result.latencyMs)) : 0;
-    console.log(`🧭 [turn-judge] decision=${decision} addressed=${shown(result?.addressed)} finished=${shown(result?.finished)} ms=${latencyMs} reason=${reason} stage=${stage} "${String(text || "").slice(0, 40)}"`);
+    console.log(`🧭 [turn-judge] decision=${decision} addressed=${shown(result?.addressed)} finished=${shown(result?.finished)} ms=${latencyMs} reason=${reason} stage=${stage} provider=${result?.provider || "-"} fallback=${result?.fallbackReason || "-"} "${String(text || "").slice(0, 40)}"`);
     recordMetric("turn_judge", {
       turn_id: metricsTurnId,
       decision,
@@ -2162,6 +2162,8 @@ function createPipeline(session, turnState, onAudio, config, options = {}) {
       latency_ms: latencyMs,
       reason,
       stage,
+      provider: result?.provider || null,
+      fallback_reason: result?.fallbackReason || null,
     });
   }
 
@@ -2223,6 +2225,8 @@ function createPipeline(session, turnState, onAudio, config, options = {}) {
       turnGen: run.turnGen,
       addressed: result.addressed,
       finished: result.finished,
+      provider: result.provider,
+      fallbackReason: result.fallbackReason,
       deadline: now + waitMs,
       cap: now + 2 * waitMs,
       continuationArrived: false,
@@ -2270,8 +2274,9 @@ function createPipeline(session, turnState, onAudio, config, options = {}) {
     }
     clearTurnHold(null);
     const decision = reason ? "ignore" : "speak";
-    logTurnJudgement("deadline", decision, { addressed: hold.addressed, finished: hold.finished, latencyMs: 0 },
-      reason || "deadline_idle", hold.text, hold.metricsTurnId);
+    logTurnJudgement("deadline", decision, {
+      addressed: hold.addressed, finished: hold.finished, latencyMs: 0, provider: hold.provider, fallbackReason: hold.fallbackReason,
+    }, reason || "deadline_idle", hold.text, hold.metricsTurnId);
     if (decision !== "speak" || decisionGen !== decisionGeneration) return;
     utteranceSeq += 1;
     const entry = {

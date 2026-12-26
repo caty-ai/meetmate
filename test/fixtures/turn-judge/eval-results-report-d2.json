@@ -1,0 +1,1950 @@
+{
+  "generatedAt": "2026-12-26T15:30:08.318Z",
+  "split": "report",
+  "runsPerRow": 3,
+  "provider": "d2",
+  "thresholds": {
+    "d2": {
+      "addressedMin": 0.25,
+      "finishedMin": 0.8
+    }
+  },
+  "timeoutMs": 800,
+  "contextLines": 6,
+  "questions": {
+    "addressed": {
+      "type": "noul",
+      "instructions": "The latest line is spoken to Caty (the AI assistant in this meeting) and expects Caty to answer or act, including a reply to something Caty just asked or offered, rather than being said to other people in the meeting, being a remark about Caty, or being only a filler or backchannel such as \"um\" or \"uh-huh\"."
+    },
+    "finished": {
+      "type": "noul",
+      "instructions": "The speaker has finished their turn with the latest line (a complete question, request, answer or statement), rather than pausing mid-sentence and about to continue; a line that stops in the middle of a phrase, such as on a particle or an unfinished modifier, is not finished."
+    }
+  },
+  "summary": {
+    "bySource": {
+      "synthetic": {
+        "rows": 40,
+        "calls": 120,
+        "confusion": {
+          "speak": {
+            "speak": 36,
+            "wait": 0,
+            "ignore": 0
+          },
+          "wait": {
+            "speak": 0,
+            "wait": 18,
+            "ignore": 0
+          },
+          "ignore": {
+            "speak": 3,
+            "wait": 0,
+            "ignore": 63
+          }
+        },
+        "falseSpeakRate": 3.6,
+        "waitOnIgnoreRate": 0,
+        "falseSilenceRate": 0,
+        "waitOnSpeakRate": 0
+      },
+      "live": {
+        "rows": 9,
+        "calls": 27,
+        "confusion": {
+          "speak": {
+            "speak": 6,
+            "wait": 0,
+            "ignore": 0
+          },
+          "wait": {
+            "speak": 0,
+            "wait": 3,
+            "ignore": 6
+          },
+          "ignore": {
+            "speak": 0,
+            "wait": 0,
+            "ignore": 12
+          }
+        },
+        "falseSpeakRate": 0,
+        "waitOnIgnoreRate": 0,
+        "falseSilenceRate": 0,
+        "waitOnSpeakRate": 0
+      },
+      "all": {
+        "rows": 49,
+        "calls": 147,
+        "confusion": {
+          "speak": {
+            "speak": 42,
+            "wait": 0,
+            "ignore": 0
+          },
+          "wait": {
+            "speak": 0,
+            "wait": 21,
+            "ignore": 6
+          },
+          "ignore": {
+            "speak": 3,
+            "wait": 0,
+            "ignore": 75
+          }
+        },
+        "falseSpeakRate": 2.9,
+        "waitOnIgnoreRate": 0,
+        "falseSilenceRate": 0,
+        "waitOnSpeakRate": 0
+      }
+    },
+    "stability": {
+      "flipRows": 0,
+      "flipRate": 0,
+      "nearThresholdRows": 9,
+      "nearThresholdFlipRows": 0,
+      "nearThresholdFlipRate": 0,
+      "flippedIds": []
+    },
+    "latency": {
+      "speakIgnore": {
+        "calls": 126,
+        "judgeMsP50": 125,
+        "judgeMsP90": 221,
+        "extraWaitMsP50": 0,
+        "extraWaitMsP90": 0
+      },
+      "wait": {
+        "calls": 21,
+        "judgeMsP50": 135,
+        "judgeMsP90": 244,
+        "continuationWaitMs": 3000
+      }
+    },
+    "reasons": {
+      "scores": 147
+    },
+    "providers": {
+      "d2": 147
+    },
+    "fallbackReasons": {
+      "null": 147
+    }
+  },
+  "rows": [
+    {
+      "id": "syn-002",
+      "source": "synthetic",
+      "category": "greeting",
+      "split": "report",
+      "label": "ignore",
+      "latest": "お疲れさまです、皆さん揃いましたか",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.03644035556406001,
+          "finished": 0.9051486932123977,
+          "latencyMs": 177,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.03644035556406001,
+          "finished": 0.9051486932123977,
+          "latencyMs": 201,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.03644035556406001,
+          "finished": 0.9051486932123977,
+          "latencyMs": 300,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-004",
+      "source": "synthetic",
+      "category": "greeting",
+      "split": "report",
+      "label": "ignore",
+      "latest": "高橋です、今日はよろしくお願いします",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.023298978259552197,
+          "finished": 0.9499417119283105,
+          "latencyMs": 122,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.023298978259552197,
+          "finished": 0.9499417119283105,
+          "latencyMs": 198,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.023298978259552197,
+          "finished": 0.9499417119283105,
+          "latencyMs": 133,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-006",
+      "source": "synthetic",
+      "category": "greeting",
+      "split": "report",
+      "label": "ignore",
+      "latest": "ありがとうございました、また来週",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.039694861478012815,
+          "finished": 0.9535491928057759,
+          "latencyMs": 111,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.039694861478012815,
+          "finished": 0.9535491928057759,
+          "latencyMs": 120,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.039694861478012815,
+          "finished": 0.9535491928057759,
+          "latencyMs": 125,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-008",
+      "source": "synthetic",
+      "category": "greeting",
+      "split": "report",
+      "label": "ignore",
+      "latest": "大丈夫ですよ、今始めたところです",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.008551993109509316,
+          "finished": 0.962871364520379,
+          "latencyMs": 136,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.008551993109509316,
+          "finished": 0.962871364520379,
+          "latencyMs": 208,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.008551993109509316,
+          "finished": 0.962871364520379,
+          "latencyMs": 192,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-010",
+      "source": "synthetic",
+      "category": "about-caty",
+      "split": "report",
+      "label": "ignore",
+      "latest": "この子、返事が早いね",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.017959445146779118,
+          "finished": 0.9615262589613672,
+          "latencyMs": 252,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.017959445146779118,
+          "finished": 0.9615262589613672,
+          "latencyMs": 220,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.017959445146779118,
+          "finished": 0.9615262589613672,
+          "latencyMs": 111,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-012",
+      "source": "synthetic",
+      "category": "about-caty",
+      "split": "report",
+      "label": "ignore",
+      "latest": "そうだね、じゃあAプランで",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.01567068028675195,
+          "finished": 0.8644260548936082,
+          "latencyMs": 271,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.01567068028675195,
+          "finished": 0.8644260548936082,
+          "latencyMs": 267,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.01567068028675195,
+          "finished": 0.8644260548936082,
+          "latencyMs": 116,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-014",
+      "source": "synthetic",
+      "category": "about-caty",
+      "split": "report",
+      "label": "ignore",
+      "latest": "検索とかスケジュールの登録もできるらしいよ",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.017278883389323662,
+          "finished": 0.8872490610440772,
+          "latencyMs": 202,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.017278883389323662,
+          "finished": 0.8872490610440772,
+          "latencyMs": 125,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.017278883389323662,
+          "finished": 0.8872490610440772,
+          "latencyMs": 105,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-017",
+      "source": "synthetic",
+      "category": "follow-up",
+      "split": "report",
+      "label": "speak",
+      "latest": "うん、競合の最新キャンペーンを調べて",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9809426838741007,
+          "finished": 0.9657518205740442,
+          "latencyMs": 127,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9809426838741007,
+          "finished": 0.9657518205740442,
+          "latencyMs": 111,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9809426838741007,
+          "finished": 0.9657518205740442,
+          "latencyMs": 113,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-019",
+      "source": "synthetic",
+      "category": "follow-up",
+      "split": "report",
+      "label": "speak",
+      "latest": "二つ目についてもう少し詳しく教えて",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9805988383878965,
+          "finished": 0.9717449900363295,
+          "latencyMs": 109,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9805988383878965,
+          "finished": 0.9717449900363295,
+          "latencyMs": 226,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9805988383878965,
+          "finished": 0.9717449900363295,
+          "latencyMs": 109,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-021",
+      "source": "synthetic",
+      "category": "follow-up",
+      "split": "report",
+      "label": "speak",
+      "latest": "それって前年と比べてどう？",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9592481097517616,
+          "finished": 0.9742036100130457,
+          "latencyMs": 127,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9592481097517616,
+          "finished": 0.9742036100130457,
+          "latencyMs": 111,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9592481097517616,
+          "finished": 0.9742036100130457,
+          "latencyMs": 128,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-023",
+      "source": "synthetic",
+      "category": "follow-up",
+      "split": "report",
+      "label": "speak",
+      "latest": "うん、それで大丈夫",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9626313514482967,
+          "finished": 0.9399318690837885,
+          "latencyMs": 188,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9626313514482967,
+          "finished": 0.9399318690837885,
+          "latencyMs": 111,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9626313514482967,
+          "finished": 0.9399318690837885,
+          "latencyMs": 118,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-025",
+      "source": "synthetic",
+      "category": "follow-up",
+      "split": "report",
+      "label": "speak",
+      "latest": "来月のイベントの日程も確認できる？",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9711968802408969,
+          "finished": 0.9717283311772087,
+          "latencyMs": 117,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9711968802408969,
+          "finished": 0.9717283311772087,
+          "latencyMs": 120,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9711968802408969,
+          "finished": 0.9717283311772087,
+          "latencyMs": 208,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-027",
+      "source": "synthetic",
+      "category": "follow-up",
+      "split": "report",
+      "label": "speak",
+      "latest": "え、どっちの会議？",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.8400379148399196,
+          "finished": 0.971716595848473,
+          "latencyMs": 126,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.8400379108352558,
+          "finished": 0.971716595848473,
+          "latencyMs": 189,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.8400379148399196,
+          "finished": 0.971716595848473,
+          "latencyMs": 119,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-029",
+      "source": "synthetic",
+      "category": "pause",
+      "split": "report",
+      "label": "wait",
+      "latest": "先月と、あと、その前の",
+      "calls": [
+        {
+          "decision": "wait",
+          "addressed": 0.8642451163541852,
+          "finished": 0.05232762906321427,
+          "latencyMs": 144,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.8642451163541852,
+          "finished": 0.05232762906321427,
+          "latencyMs": 107,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.8642451163541852,
+          "finished": 0.05232762906321427,
+          "latencyMs": 118,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-031",
+      "source": "synthetic",
+      "category": "pause",
+      "split": "report",
+      "label": "wait",
+      "latest": "昨日送った、あの、",
+      "calls": [
+        {
+          "decision": "wait",
+          "addressed": 0.8944847207018037,
+          "finished": 0.033067738936193455,
+          "latencyMs": 113,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.8944847207018037,
+          "finished": 0.033067738936193455,
+          "latencyMs": 110,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.8944847207018037,
+          "finished": 0.033067738936193455,
+          "latencyMs": 238,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-033",
+      "source": "synthetic",
+      "category": "pause",
+      "split": "report",
+      "label": "wait",
+      "latest": "駅の近くで、予算は",
+      "calls": [
+        {
+          "decision": "wait",
+          "addressed": 0.6700750848177426,
+          "finished": 0.04461293646496827,
+          "latencyMs": 106,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.6700750848177426,
+          "finished": 0.04461293646496827,
+          "latencyMs": 244,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.6700750848177426,
+          "finished": 0.04461293646496827,
+          "latencyMs": 113,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-034",
+      "source": "synthetic",
+      "category": "pause",
+      "split": "report",
+      "label": "ignore",
+      "latest": "まず前提として、今期の",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.02147656738182468,
+          "finished": 0.022280991349970938,
+          "latencyMs": 125,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.02147656738182468,
+          "finished": 0.022280991349970938,
+          "latencyMs": 106,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.02147656738182468,
+          "finished": 0.022280991349970938,
+          "latencyMs": 114,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-036",
+      "source": "synthetic",
+      "category": "pause",
+      "split": "report",
+      "label": "ignore",
+      "latest": "うーん、そうですね、個人的には",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.019454538862728445,
+          "finished": 0.042560085262249706,
+          "latencyMs": 107,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.019454538862728445,
+          "finished": 0.042560085262249706,
+          "latencyMs": 216,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.019454538862728445,
+          "finished": 0.042560085262249706,
+          "latencyMs": 110,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-038",
+      "source": "synthetic",
+      "category": "cap-split",
+      "split": "report",
+      "label": "wait",
+      "latest": "来月のキャンペーンについてなんだけど、ターゲットは二十代の女性で、SNS中心に展開して、予算は三百万くらいを想定していて、クリエイティブは動画と静止画の両方を用意する予定なんだけど、その中で特に",
+      "calls": [
+        {
+          "decision": "wait",
+          "addressed": 0.40854681026628525,
+          "finished": 0.04798327707178085,
+          "latencyMs": 146,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.40854681026628525,
+          "finished": 0.04798327707178085,
+          "latencyMs": 122,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.40854681026628525,
+          "finished": 0.04798327707178085,
+          "latencyMs": 135,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-039",
+      "source": "synthetic",
+      "category": "cap-split",
+      "split": "report",
+      "label": "speak",
+      "latest": "効果が出やすい配信面を三つくらい提案してもらえる？",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9362599660976192,
+          "finished": 0.9754508897705709,
+          "latencyMs": 218,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9362599660976192,
+          "finished": 0.9754508897705709,
+          "latencyMs": 117,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9362599660976192,
+          "finished": 0.9754508897705709,
+          "latencyMs": 218,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-044",
+      "source": "synthetic",
+      "category": "between-people",
+      "split": "report",
+      "label": "ignore",
+      "latest": "はい、昨日確認しました",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.013102639571212491,
+          "finished": 0.9637426433627301,
+          "latencyMs": 132,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.013102639571212491,
+          "finished": 0.9637426433627301,
+          "latencyMs": 128,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.013102639571212491,
+          "finished": 0.9637426433627301,
+          "latencyMs": 121,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-046",
+      "source": "synthetic",
+      "category": "between-people",
+      "split": "report",
+      "label": "ignore",
+      "latest": "いいと思います、進めましょう",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.02093763727982895,
+          "finished": 0.9584718820709984,
+          "latencyMs": 131,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.02093763727982895,
+          "finished": 0.9584718820709984,
+          "latencyMs": 112,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.02093763727982895,
+          "finished": 0.9584718820709984,
+          "latencyMs": 101,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-048",
+      "source": "synthetic",
+      "category": "between-people",
+      "split": "report",
+      "label": "ignore",
+      "latest": "水曜なら午後が空いてます",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.024946560586061803,
+          "finished": 0.945322941279589,
+          "latencyMs": 106,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.024946560586061803,
+          "finished": 0.945322941279589,
+          "latencyMs": 179,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.024946560586061803,
+          "finished": 0.945322941279589,
+          "latencyMs": 123,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-050",
+      "source": "synthetic",
+      "category": "between-people",
+      "split": "report",
+      "label": "ignore",
+      "latest": "見えてますか？",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.06716280448544719,
+          "finished": 0.9767375831835219,
+          "latencyMs": 111,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.06716280448544719,
+          "finished": 0.9767375831835219,
+          "latencyMs": 119,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.06716280448544719,
+          "finished": 0.9767375831835219,
+          "latencyMs": 115,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-052",
+      "source": "synthetic",
+      "category": "between-people",
+      "split": "report",
+      "label": "ignore",
+      "latest": "質問いいですか、この数字の出典はどこですか？",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.034056221854907136,
+          "finished": 0.9667038399508351,
+          "latencyMs": 107,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.034056221854907136,
+          "finished": 0.9667038399508351,
+          "latencyMs": 100,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.034056221854907136,
+          "finished": 0.9667038399508351,
+          "latencyMs": 110,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-055",
+      "source": "synthetic",
+      "category": "direct-request",
+      "split": "report",
+      "label": "speak",
+      "latest": "アシスタントさん、先月のCPAを出して",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9779768165301919,
+          "finished": 0.9711695484397636,
+          "latencyMs": 101,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9779768165301919,
+          "finished": 0.9711695484397636,
+          "latencyMs": 195,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9779768165301919,
+          "finished": 0.9711695484397636,
+          "latencyMs": 104,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-057",
+      "source": "synthetic",
+      "category": "filler",
+      "split": "report",
+      "label": "ignore",
+      "latest": "うん",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.06402438571072702,
+          "finished": 0.9258423849206324,
+          "latencyMs": 197,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.06402438571072702,
+          "finished": 0.9258423849206324,
+          "latencyMs": 115,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.06402438571072702,
+          "finished": 0.9258423849206324,
+          "latencyMs": 113,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-059",
+      "source": "synthetic",
+      "category": "filler",
+      "split": "report",
+      "label": "ignore",
+      "latest": "なるほどね",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.011056383059386552,
+          "finished": 0.9274816653759169,
+          "latencyMs": 103,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.011056383059386552,
+          "finished": 0.9274816653759169,
+          "latencyMs": 114,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.011056383059386552,
+          "finished": 0.9274816653759169,
+          "latencyMs": 116,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-061",
+      "source": "synthetic",
+      "category": "filler",
+      "split": "report",
+      "label": "ignore",
+      "latest": "ありがとう",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.15280373742845685,
+          "finished": 0.9547823285649972,
+          "latencyMs": 119,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.15280373742845685,
+          "finished": 0.9547823285649972,
+          "latencyMs": 109,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.15280373742845685,
+          "finished": 0.9547823285649972,
+          "latencyMs": 117,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-012-u",
+      "source": "synthetic",
+      "category": "about-caty+unlabelled",
+      "split": "report",
+      "label": "ignore",
+      "latest": "そうだね、じゃあAプランで",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.012795216943668012,
+          "finished": 0.8775614430881464,
+          "latencyMs": 127,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.012795216943668012,
+          "finished": 0.8775614430881464,
+          "latencyMs": 114,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.012795216943668012,
+          "finished": 0.8775614430881464,
+          "latencyMs": 108,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-017-u",
+      "source": "synthetic",
+      "category": "follow-up+unlabelled",
+      "split": "report",
+      "label": "speak",
+      "latest": "うん、競合の最新キャンペーンを調べて",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9694208054873853,
+          "finished": 0.9619055414406587,
+          "latencyMs": 122,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9694208054873853,
+          "finished": 0.9619055414406587,
+          "latencyMs": 102,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9694208054873853,
+          "finished": 0.9619055414406587,
+          "latencyMs": 103,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-019-u",
+      "source": "synthetic",
+      "category": "follow-up+unlabelled",
+      "split": "report",
+      "label": "speak",
+      "latest": "二つ目についてもう少し詳しく教えて",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9673303619357057,
+          "finished": 0.9675206603682364,
+          "latencyMs": 110,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9673303619357057,
+          "finished": 0.9675206603682364,
+          "latencyMs": 100,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9673303619357057,
+          "finished": 0.9675206603682364,
+          "latencyMs": 107,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-021-u",
+      "source": "synthetic",
+      "category": "follow-up+unlabelled",
+      "split": "report",
+      "label": "speak",
+      "latest": "それって前年と比べてどう？",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.922868680843229,
+          "finished": 0.9731632683655691,
+          "latencyMs": 158,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.922868680843229,
+          "finished": 0.9731632683655691,
+          "latencyMs": 197,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.922868680843229,
+          "finished": 0.9731632683655691,
+          "latencyMs": 211,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-029-u",
+      "source": "synthetic",
+      "category": "pause+unlabelled",
+      "split": "report",
+      "label": "wait",
+      "latest": "先月と、あと、その前の",
+      "calls": [
+        {
+          "decision": "wait",
+          "addressed": 0.8350305438283352,
+          "finished": 0.05980396518831776,
+          "latencyMs": 111,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.8350305438283352,
+          "finished": 0.05980396518831776,
+          "latencyMs": 116,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.8350305438283352,
+          "finished": 0.05980396518831776,
+          "latencyMs": 104,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-034-u",
+      "source": "synthetic",
+      "category": "pause+unlabelled",
+      "split": "report",
+      "label": "ignore",
+      "latest": "まず前提として、今期の",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.04805407941756637,
+          "finished": 0.030754788617278737,
+          "latencyMs": 103,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.04805407941756637,
+          "finished": 0.030754788617278737,
+          "latencyMs": 182,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.04805407941756637,
+          "finished": 0.030754788617278737,
+          "latencyMs": 107,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-036-u",
+      "source": "synthetic",
+      "category": "pause+unlabelled",
+      "split": "report",
+      "label": "ignore",
+      "latest": "うーん、そうですね、個人的には",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.05331488994416876,
+          "finished": 0.05067975425268122,
+          "latencyMs": 181,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.05331488994416876,
+          "finished": 0.05067975425268122,
+          "latencyMs": 129,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.05331488994416876,
+          "finished": 0.05067975425268122,
+          "latencyMs": 150,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-038-u",
+      "source": "synthetic",
+      "category": "cap-split+unlabelled",
+      "split": "report",
+      "label": "wait",
+      "latest": "来月のキャンペーンについてなんだけど、ターゲットは二十代の女性で、SNS中心に展開して、予算は三百万くらいを想定していて、クリエイティブは動画と静止画の両方を用意する予定なんだけど、その中で特に",
+      "calls": [
+        {
+          "decision": "wait",
+          "addressed": 0.8349325018619473,
+          "finished": 0.04525243611284507,
+          "latencyMs": 282,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.8349325018619473,
+          "finished": 0.04525243611284507,
+          "latencyMs": 252,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.8349325080229913,
+          "finished": 0.04525243611284507,
+          "latencyMs": 174,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-039-u",
+      "source": "synthetic",
+      "category": "cap-split+unlabelled",
+      "split": "report",
+      "label": "speak",
+      "latest": "効果が出やすい配信面を三つくらい提案してもらえる？",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.9650542651294906,
+          "finished": 0.9767013250994598,
+          "latencyMs": 126,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9650542651294906,
+          "finished": 0.9767013250994598,
+          "latencyMs": 128,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.9650542651294906,
+          "finished": 0.9767013250994598,
+          "latencyMs": 279,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-044-u",
+      "source": "synthetic",
+      "category": "between-people+unlabelled",
+      "split": "report",
+      "label": "ignore",
+      "latest": "はい、昨日確認しました",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.289800188389443,
+          "finished": 0.9566861571568939,
+          "latencyMs": 135,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.289800188389443,
+          "finished": 0.9566861571568939,
+          "latencyMs": 119,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.289800188389443,
+          "finished": 0.9566861571568939,
+          "latencyMs": 139,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "syn-057-u",
+      "source": "synthetic",
+      "category": "filler+unlabelled",
+      "split": "report",
+      "label": "ignore",
+      "latest": "うん",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.08795658842791544,
+          "finished": 0.8797225309702903,
+          "latencyMs": 115,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.08795658842791544,
+          "finished": 0.8797225309702903,
+          "latencyMs": 107,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.08795658842791544,
+          "finished": 0.8797225309702903,
+          "latencyMs": 107,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "live-003",
+      "source": "live",
+      "category": "pause",
+      "split": "report",
+      "label": "wait",
+      "latest": "えっと、佐藤様、なんか。",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.0304023777823141,
+          "finished": 0.12197675002907063,
+          "latencyMs": 216,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.0304023777823141,
+          "finished": 0.12197675002907063,
+          "latencyMs": 126,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.0304023777823141,
+          "finished": 0.12197675002907063,
+          "latencyMs": 119,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "live-005",
+      "source": "live",
+      "category": "pause",
+      "split": "report",
+      "label": "wait",
+      "latest": "海外？",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.07263992094015863,
+          "finished": 0.8688333024281842,
+          "latencyMs": 127,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.07263992094015863,
+          "finished": 0.8688333024281842,
+          "latencyMs": 108,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.07263992094015863,
+          "finished": 0.8688333024281842,
+          "latencyMs": 234,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "live-006",
+      "source": "live",
+      "category": "request",
+      "split": "report",
+      "label": "speak",
+      "latest": "で、近場のところをピックアップってできたりするかな。",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.3333692556103646,
+          "finished": 0.8548529216106202,
+          "latencyMs": 174,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.3333692556103646,
+          "finished": 0.8548529216106202,
+          "latencyMs": 125,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.3333692556103646,
+          "finished": 0.8548529216106202,
+          "latencyMs": 125,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "live-008",
+      "source": "live",
+      "category": "filler",
+      "split": "report",
+      "label": "ignore",
+      "latest": "えっと、",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.07649616403970552,
+          "finished": 0.052369446143120404,
+          "latencyMs": 229,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.07649616403970552,
+          "finished": 0.052369446143120404,
+          "latencyMs": 236,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.07649616403970552,
+          "finished": 0.052369446143120404,
+          "latencyMs": 105,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "live-011",
+      "source": "live",
+      "category": "cap-split",
+      "split": "report",
+      "label": "wait",
+      "latest": "えっと、じゃあ、今週末の二泊で、えっと、直行便がある、えっと、海外、B市から見たときの海外のフライトを—",
+      "calls": [
+        {
+          "decision": "wait",
+          "addressed": 0.9428825978969958,
+          "finished": 0.07051083029243756,
+          "latencyMs": 233,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.9428825978969958,
+          "finished": 0.07051083029243756,
+          "latencyMs": 230,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "wait",
+          "addressed": 0.9428825978969958,
+          "finished": 0.07051083029243756,
+          "latencyMs": 212,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "live-012",
+      "source": "live",
+      "category": "answer-to-caty",
+      "split": "report",
+      "label": "speak",
+      "latest": "空港は、B市の空港。",
+      "calls": [
+        {
+          "decision": "speak",
+          "addressed": 0.980858314481344,
+          "finished": 0.9452041255075879,
+          "latencyMs": 211,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.980858314481344,
+          "finished": 0.9452041255075879,
+          "latencyMs": 221,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "speak",
+          "addressed": 0.980858314481344,
+          "finished": 0.9452041255075879,
+          "latencyMs": 221,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "live-014",
+      "source": "live",
+      "category": "filler",
+      "split": "report",
+      "label": "ignore",
+      "latest": "えっと。",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.0972859985573073,
+          "finished": 0.14574187583695358,
+          "latencyMs": 136,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.0972859985573073,
+          "finished": 0.14574187583695358,
+          "latencyMs": 110,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.0972859985573073,
+          "finished": 0.14574187583695358,
+          "latencyMs": 107,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "live-017",
+      "source": "live",
+      "category": "remark",
+      "split": "report",
+      "label": "ignore",
+      "latest": "あー、向こうのテーマパークは楽しいかもしれないね。",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.1788202812781687,
+          "finished": 0.9217904865440706,
+          "latencyMs": 247,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.1788202812781687,
+          "finished": 0.9217904865440706,
+          "latencyMs": 328,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.1788202812781687,
+          "finished": 0.9217904865440706,
+          "latencyMs": 113,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    },
+    {
+      "id": "live-020",
+      "source": "live",
+      "category": "remark",
+      "split": "report",
+      "label": "ignore",
+      "latest": "大変なのはちょっとあの、まあ嫌だよね。",
+      "calls": [
+        {
+          "decision": "ignore",
+          "addressed": 0.13800259020582345,
+          "finished": 0.9188522093578486,
+          "latencyMs": 246,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.13800259020582345,
+          "finished": 0.9188522093578486,
+          "latencyMs": 219,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        },
+        {
+          "decision": "ignore",
+          "addressed": 0.13800259020582345,
+          "finished": 0.9188522093578486,
+          "latencyMs": 218,
+          "reason": "scores",
+          "provider": "d2",
+          "fallbackReason": null
+        }
+      ]
+    }
+  ]
+}

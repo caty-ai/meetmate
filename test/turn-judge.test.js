@@ -7,6 +7,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { ENDPOINT, MODEL, buildQuestions, buildJudgeState, judgeTurn } = require("../src/turn-judge");
 
+// The fallback chain has its own suite (decision-client.test.js); this one is Jev alone.
+delete process.env.GEMINI_DECISION_API_KEY;
+
 const SYNTHETIC_KEY = ["synthetic", "turn", "judge", "value"].join("-");
 const THRESHOLDS = { addressedMin: 0.75, finishedMin: 0.75 };
 const STATE = { assistant_name: "Caty (ケイティ)", recent_lines: [], latest_line: "参加者A: これ見てもらえる？" };

@@ -40,7 +40,9 @@ launch environment or deployment environment file. This credential is read only
 when a judgement is needed, never as a settings-registry startup value. Jev sends
 only cleaned agent reply segments, not acknowledgements, progress pings, greeting
 or timeout fallbacks. It runs concurrently with speech, before the TTS lock wait,
-with an 800 ms timeout. Failures fall back to canonical Fish tags, then neutral.
+with an 800 ms timeout. When `GEMINI_DECISION_API_KEY` is set, the same text goes to
+Gemini Decision 2 first and Jev is the fallback
+([judge order](settings-contract.md#judge-order-300)). Failures fall back to canonical Fish tags, then neutral.
 It never delays audio. Late results remain eligible after synthesis finishes until a newer utterance
 starts, cancellation, or generation reset. The host applies an update only to its
 active id and ignores it after playback reaches its own speak-end. The first canonical tag in textual order wins; unknown tags are ignored:
