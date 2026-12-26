@@ -17,6 +17,7 @@ let d2CooldownUntil = 0;
 function d2Request(key, state, questions) {
   return [D2_ENDPOINT, {
     method: "POST",
+    redirect: "error", // a custom key header would follow a redirect to another host
     headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
     body: JSON.stringify({ model: D2_MODEL, input: [{ type: "text", text: JSON.stringify(state) }], questions }),
   }];
@@ -44,6 +45,7 @@ async function attempt(buildRequest, { fetchImpl, validate, signal, timeoutMs })
   const onAbort = () => stop("aborted");
   signal?.addEventListener("abort", onAbort, { once: true });
   const timer = setTimeout(() => stop("timeout"), timeoutMs);
+  timer.unref?.();
   const ask = async () => {
     try {
       const [url, init] = buildRequest();
@@ -64,6 +66,7 @@ async function attempt(buildRequest, { fetchImpl, validate, signal, timeoutMs })
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", onAbort);
+    controller.abort(); // an unread error body must not keep the request open
   }
 }
 

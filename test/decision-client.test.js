@@ -98,6 +98,14 @@ decisionTest("every Decision 2 failure goes to Jev at once with a reason; only 4
   }
 });
 
+decisionTest("a failed Decision 2 request is closed before Jev is asked, and never follows a redirect", BOTH, async () => {
+  let closed = null;
+  const stub = stubFetch({ d2: () => status(503), jev: () => { closed = stub.calls[0].init.signal.aborted; return ok(0.9); } });
+  assert.equal((await ask(stub.fetch)).provider, "jev");
+  assert.equal(closed, true);
+  assert.equal(stub.calls[0].init.redirect, "error");
+});
+
 decisionTest("the cooldown lasts 60 s and Decision 2 is asked again afterwards", BOTH, async (t) => {
   let now = 1_000;
   t.mock.method(performance, "now", () => now);

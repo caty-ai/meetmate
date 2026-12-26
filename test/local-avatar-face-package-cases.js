@@ -49,7 +49,7 @@ test("face routes are unknown with no face session, including module and key iso
   const probe = spawnSync(process.execPath, ["-e", `
     const assert = require('node:assert/strict');
     const {serveLocalAvatar} = require('./src/ui-routes');
-    process.env = new Proxy(process.env, { get(target, key) { if (key === 'TYPESAFE_API_KEY') throw Error('key read'); return target[key]; } });
+    process.env = new Proxy(process.env, { get(target, key) { if (key === 'TYPESAFE_API_KEY' || key === 'GEMINI_DECISION_API_KEY') throw Error('key read'); return target[key]; } });
     for (const url of ['/local-avatar/face-host.html?v=x','/local-avatar/face-descriptor?v=x','/local-avatar/pkg/x/index.html']) {
       serveLocalAvatar({url, method:'GET'}, {writeHead(n) {assert.equal(n,404)},end() {}});
     }
@@ -275,7 +275,7 @@ test("emotion off never loads Jev or reads its credential; canonical table is st
   const probe = spawnSync(process.execPath, ["-e", `
     const assert = require('node:assert/strict');
     const {judgeEmotion} = require('./src/emotion');
-    process.env = new Proxy(process.env, {get(target,key) {if (key === 'TYPESAFE_API_KEY') throw Error('credential read'); return target[key]}});
+    process.env = new Proxy(process.env, {get(target,key) {if (key === 'TYPESAFE_API_KEY' || key === 'GEMINI_DECISION_API_KEY') throw Error('credential read'); return target[key]}});
     (async () => {
       assert.equal(await judgeEmotion('reply',{mode:'off',role:'reply',fetch() {throw Error('network')}}),null);
       assert.equal(Object.keys(require.cache).some(p => p.endsWith('/emotion/jev.js')),false);
@@ -294,6 +294,8 @@ test("Jev request shape, role filtering, timeout fallback, neutral and scrubbed 
   const { judgeEmotion } = require("../src/emotion");
   const { scrubLogMessage } = require("../src/log-scrub");
   const previous = process.env.TYPESAFE_API_KEY;
+  const previousD2 = process.env.GEMINI_DECISION_API_KEY;
+  delete process.env.GEMINI_DECISION_API_KEY;
   const secret = ["synthetic", "judge", "credential"].join("-");
   process.env.TYPESAFE_API_KEY = secret;
   try {
@@ -324,6 +326,7 @@ test("Jev request shape, role filtering, timeout fallback, neutral and scrubbed 
   } finally {
     if (previous === undefined) delete process.env.TYPESAFE_API_KEY;
     else process.env.TYPESAFE_API_KEY = previous;
+    if (previousD2 !== undefined) process.env.GEMINI_DECISION_API_KEY = previousD2;
   }
 });
 

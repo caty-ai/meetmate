@@ -371,7 +371,7 @@
     {
       "name": "GEMINI_DECISION_API_KEY",
       "references": [
-        "src/decision-client.js:85"
+        "src/decision-client.js:88"
       ],
       "ux": "hidden",
       "credentialClass": "class-1-external-vendor",
@@ -885,7 +885,7 @@
     {
       "name": "TYPESAFE_API_KEY",
       "references": [
-        "src/decision-client.js:86"
+        "src/decision-client.js:89"
       ],
       "ux": "hidden",
       "credentialClass": "class-1-external-vendor",
