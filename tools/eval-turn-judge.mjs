@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// #267 offline evaluation of the jev reply trigger (manual; never part of make test).
+// #267 / #300 offline evaluation of the reply trigger (manual; never part of make test).
 //
 //   /path/to/with-key.sh node tools/eval-turn-judge.mjs --split report --runs 3 \
 //     --out test/fixtures/turn-judge/eval-results-report.json
@@ -7,8 +7,11 @@
 // Runs the real judgeTurn() from src/turn-judge.js against the labelled set,
 // with the request state shaped exactly like the pipeline does (last
 // `contextLines` person lines + the last 2 assistant lines, speakers as
-// pseudonyms) and the registry-default thresholds and timeout. The key comes
-// from the environment only and is never printed.
+// pseudonyms) and the registry-default thresholds and timeout. Keys come from
+// the environment only and are never printed.
+//
+// --provider jev (default): Jev alone. d2: Gemini Decision 2 alone, with its own
+// thresholds. chain: Decision 2 first, Jev as the fallback, as in production.
 
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -17,21 +20,31 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const { judgeTurn, buildJudgeState, buildQuestions } = require(path.join(root, "src", "turn-judge.js"));
+const { judgeTurn, buildJudgeState, buildQuestions, D2_THRESHOLDS } = require(path.join(root, "src", "turn-judge.js"));
 const { REGISTRY_BY_ID } = require(path.join(root, "src", "settings", "registry.js"));
 
+const PROVIDER_KEYS = {
+  jev: ["TYPESAFE_API_KEY"],
+  d2: ["GEMINI_DECISION_API_KEY"],
+  chain: ["GEMINI_DECISION_API_KEY", "TYPESAFE_API_KEY"],
+};
+// The free Gemini tier allows 50k tokens a minute and the key may be shared.
+const D2_PAUSE_MS = 600;
+
 function parseArgs(argv) {
-  const args = { set: path.join(root, "test", "fixtures", "turn-judge", "eval-set.jsonl"), split: "report", runs: 3, out: null };
+  const args = { set: path.join(root, "test", "fixtures", "turn-judge", "eval-set.jsonl"), split: "report", runs: 3, out: null, provider: "jev" };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
     const value = argv[i + 1];
     if (flag === "--set") { args.set = path.resolve(value); i += 1; }
     else if (flag === "--split") { args.split = value; i += 1; }
     else if (flag === "--runs") { args.runs = Number(value); i += 1; }
+    else if (flag === "--provider") { args.provider = value; i += 1; }
     else if (flag === "--out") { args.out = path.resolve(value); i += 1; }
     else throw new Error(`unknown argument: ${flag}`);
   }
   if (!["tune", "report", "all"].includes(args.split)) throw new Error("--split must be tune, report or all");
+  if (!Object.hasOwn(PROVIDER_KEYS, args.provider)) throw new Error("--provider must be d2, jev or chain");
   if (!Number.isInteger(args.runs) || args.runs < 1) throw new Error("--runs must be a positive integer");
   return args;
 }
@@ -88,15 +101,20 @@ function summarise(results) {
     };
   }
   const flips = results.filter((row) => new Set(row.calls.map((call) => call.decision)).size > 1);
-  const nearThreshold = results.filter((row) => row.calls.some((call) => [call.addressed, call.finished].some((score) => {
-    return typeof score === "number" && Math.abs(score - defaults.addressedMin) <= 0.1;
-  })));
+  const nearThreshold = results.filter((row) => row.calls.some((call) => {
+    const min = call.provider === "d2" ? D2_THRESHOLDS : defaults;
+    return [[call.addressed, min.addressedMin], [call.finished, min.finishedMin]]
+      .some(([score, threshold]) => typeof score === "number" && Math.abs(score - threshold) <= 0.1);
+  }));
   const nearFlips = nearThreshold.filter((row) => new Set(row.calls.map((call) => call.decision)).size > 1);
   const calls = results.flatMap((row) => row.calls);
   const finalCalls = calls.filter((call) => call.decision === "speak" || call.decision === "ignore");
   const waitCalls = calls.filter((call) => call.decision === "wait");
-  const reasons = {};
-  for (const call of calls) reasons[call.reason] = (reasons[call.reason] || 0) + 1;
+  const count = (field) => {
+    const counts = {};
+    for (const call of calls) counts[call[field]] = (counts[call[field]] || 0) + 1;
+    return counts;
+  };
   return {
     bySource,
     stability: {
@@ -122,15 +140,21 @@ function summarise(results) {
         continuationWaitMs: REGISTRY_BY_ID.agent_reply_judge_continuation_wait_ms.defaultValue,
       },
     },
-    reasons,
+    reasons: count("reason"),
+    providers: count("provider"),
+    fallbackReasons: count("fallbackReason"),
   };
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  if (!process.env.TYPESAFE_API_KEY) {
-    console.error("TYPESAFE_API_KEY is not set; run through the key wrapper");
-    process.exit(2);
+  for (const name of PROVIDER_KEYS.chain) {
+    if (!PROVIDER_KEYS[args.provider].includes(name)) {
+      delete process.env[name];
+    } else if (!process.env[name]) {
+      console.error(`${name} is not set; run through the key wrapper`);
+      process.exit(2);
+    }
   }
   const rows = fs.readFileSync(args.set, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
     .filter((row) => args.split === "all" || row.split === args.split);
@@ -142,6 +166,7 @@ async function main() {
     for (let run = 0; run < args.runs; run += 1) {
       const result = await judgeTurn({ state, questions, addressedMin: defaults.addressedMin, finishedMin: defaults.finishedMin, timeoutMs: defaults.timeoutMs });
       calls.push(result);
+      if (args.provider !== "jev") await new Promise((resolve) => setTimeout(resolve, D2_PAUSE_MS));
     }
     results.push({ id: row.id, source: row.source, category: row.category, split: row.split, label: row.label, latest: row.latest.text, calls });
     const decisions = calls.map((call) => call.decision[0]).join("");
@@ -152,7 +177,11 @@ async function main() {
     generatedAt: new Date().toISOString(),
     split: args.split,
     runsPerRow: args.runs,
-    thresholds: { addressedMin: defaults.addressedMin, finishedMin: defaults.finishedMin },
+    provider: args.provider,
+    thresholds: {
+      ...(args.provider !== "d2" && { jev: { addressedMin: defaults.addressedMin, finishedMin: defaults.finishedMin } }),
+      ...(args.provider !== "jev" && { d2: D2_THRESHOLDS }),
+    },
     timeoutMs: defaults.timeoutMs,
     contextLines: defaults.contextLines,
     questions,

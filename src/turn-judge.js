@@ -1,13 +1,16 @@
 "use strict";
 
-// #267 opt-in reply trigger: ask jev whether the latest meeting line is spoken
-// to the assistant and whether the speaker has finished their turn.
-// Owns its HTTP call; shares only the lazy TYPESAFE_API_KEY env var name with
-// src/emotion/jev.js. judgeTurn() never throws or rejects: every failure is
+// #267 opt-in reply trigger: ask the external judge whether the latest meeting
+// line is spoken to the assistant and whether the speaker has finished their
+// turn. src/decision-client.js owns the HTTP calls (Decision 2 first, Jev as the
+// fallback, #300). judgeTurn() never throws or rejects: every failure is
 // { decision: "ignore", reason }.
 
-const ENDPOINT = "https://api.typesafe.ai/v1/systemone";
-const MODEL = "jev-latest";
+const { JEV_ENDPOINT: ENDPOINT, JEV_MODEL: MODEL, askDecision } = require("./decision-client");
+
+// Decision 2 scores sit on a different scale from Jev's. Chosen on the tune half
+// of the eval set (docs/turn-judge-eval.md); the settings apply to Jev only.
+const D2_THRESHOLDS = Object.freeze({ addressedMin: 0.25, finishedMin: 0.8 });
 const UNKNOWN_LABEL = "unknown";
 
 function buildQuestions(assistantLabel = "Caty") {
@@ -30,7 +33,7 @@ function participantLabel(index) {
 }
 
 /**
- * Build the jev request state. Speakers are identified by an opaque key and
+ * Build the judge request state. Speakers are identified by an opaque key and
  * sent as stable pseudonyms (参加者A, 参加者B, …), never by display name;
  * unattributed lines are labelled "unknown" and assistant lines use
  * `assistantLabel`.
@@ -63,89 +66,47 @@ function decide(addressed, finished, addressedMin, finishedMin) {
   return "ignore";
 }
 
+const isScore = (value) => typeof value === "number" && Number.isFinite(value);
+const clampScore = (value) => Math.max(0, Math.min(1, value));
+
 /**
+ * `addressedMin` / `finishedMin` are Jev's thresholds; Decision 2 answers use
+ * D2_THRESHOLDS.
+ *
  * @param {{ state: object, addressedMin: number, finishedMin: number,
  *   timeoutMs?: number, signal?: AbortSignal|null, fetch?: Function,
  *   questions?: object }} options
  * @returns {Promise<{ decision: "speak"|"wait"|"ignore", addressed: number|null,
- *   finished: number|null, latencyMs: number, reason: string }>}
+ *   finished: number|null, latencyMs: number, reason: string,
+ *   provider: "d2"|"jev"|null, fallbackReason: string|null }>}
  */
 async function judgeTurn(options = {}) {
   const startedAt = performance.now();
-  const result = (decision, reason, addressed = null, finished = null) => ({
+  const result = (decision, reason, { provider = null, fallbackReason = null } = {}, addressed = null, finished = null) => ({
     decision,
     addressed,
     finished,
     latencyMs: Math.max(0, Math.round(performance.now() - startedAt)),
     reason,
+    provider,
+    fallbackReason,
   });
-  let reason = null;
-  let timer = null;
-  let onAbort = null;
-  const signal = options.signal || null;
   try {
-    const {
-      state,
-      addressedMin,
-      finishedMin,
-      timeoutMs = 800,
-      fetch: fetchImpl = globalThis.fetch,
-      questions = buildQuestions(),
-    } = options;
+    const { state, addressedMin, finishedMin, timeoutMs, signal, fetch, questions = buildQuestions() } = options;
     if (signal?.aborted) return result("ignore", "aborted");
     if (!Number.isFinite(addressedMin) || !Number.isFinite(finishedMin)) return result("ignore", "invalid_threshold");
-    // Deliberately lazy: never a registry/startup credential.
-    const key = process.env.TYPESAFE_API_KEY;
-    if (!key) return result("ignore", "no_key");
-    if (typeof fetchImpl !== "function") return result("ignore", "no_fetch");
-
-    const controller = new AbortController();
-    const aborted = new Promise((resolve) => {
-      controller.signal.addEventListener("abort", () => resolve(null), { once: true });
+    const judged = await askDecision({
+      state, questions, timeoutMs, signal, fetch,
+      validate: (answers) => isScore(answers?.addressed?.noul) && isScore(answers?.finished?.noul),
     });
-    onAbort = () => {
-      reason ||= "aborted";
-      controller.abort();
-    };
-    signal?.addEventListener("abort", onAbort, { once: true });
-    timer = setTimeout(() => {
-      reason ||= "timeout";
-      controller.abort();
-    }, Math.max(0, Number(timeoutMs) || 0));
-    timer.unref?.();
-
-    const request = Promise.resolve().then(() => fetchImpl(ENDPOINT, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      signal: controller.signal,
-      body: JSON.stringify({ model: MODEL, state, questions }),
-    }));
-    request.catch(() => {});
-    const response = await Promise.race([request, aborted]);
-    if (reason) return result("ignore", reason);
-    if (!response || response.ok !== true) {
-      const status = Number(response?.status);
-      return result("ignore", Number.isInteger(status) && status > 0 ? `http_${status}` : "http_error");
-    }
-    const parsed = Promise.resolve().then(() => response.json());
-    parsed.catch(() => {});
-    const body = await Promise.race([parsed, aborted]);
-    if (reason) return result("ignore", reason);
-    const addressed = body?.answers?.addressed?.noul;
-    const finished = body?.answers?.finished?.noul;
-    if (typeof addressed !== "number" || !Number.isFinite(addressed)
-      || typeof finished !== "number" || !Number.isFinite(finished)) {
-      return result("ignore", "invalid_answer");
-    }
-    const a = Math.max(0, Math.min(1, addressed));
-    const f = Math.max(0, Math.min(1, finished));
-    return result(decide(a, f, addressedMin, finishedMin), "scores", a, f);
+    if (!judged.answers) return result("ignore", judged.reason, judged);
+    const addressed = clampScore(judged.answers.addressed.noul);
+    const finished = clampScore(judged.answers.finished.noul);
+    const min = judged.provider === "d2" ? D2_THRESHOLDS : { addressedMin, finishedMin };
+    return result(decide(addressed, finished, min.addressedMin, min.finishedMin), "scores", judged, addressed, finished);
   } catch {
-    return result("ignore", reason || "error");
-  } finally {
-    if (timer) clearTimeout(timer);
-    if (onAbort) signal?.removeEventListener("abort", onAbort);
+    return result("ignore", "error");
   }
 }
 
-module.exports = { ENDPOINT, MODEL, buildQuestions, buildJudgeState, judgeTurn };
+module.exports = { ENDPOINT, MODEL, D2_THRESHOLDS, buildQuestions, buildJudgeState, judgeTurn };

@@ -100,6 +100,7 @@ async function withPipeline(options, fn) {
     CLAUSE_PAUSE_MS: "0",
     TTS_CACHE_PREWARM: "false",
     TYPESAFE_API_KEY: SYNTHETIC_KEY,
+    GEMINI_DECISION_API_KEY: undefined,
     ...(options.env || {}),
   };
   const previousEnv = Object.fromEntries(Object.keys(env).map((key) => [key, process.env[key]]));
@@ -392,12 +393,12 @@ test("jev mode: a line without a wake word is answered only when both scores rea
     await waitFor(() => ctx.judgeLines().length === 1, "ignore judgement");
     await drain();
     assert.equal(ctx.llmPrompts.length, 0);
-    assert.match(ctx.judgeLines()[0], /^🧭 \[turn-judge\] decision=ignore addressed=0\.62 finished=0\.91 ms=\d+ reason=scores stage=first "/);
+    assert.match(ctx.judgeLines()[0], /^🧭 \[turn-judge\] decision=ignore addressed=0\.62 finished=0\.91 ms=\d+ reason=scores stage=first provider=jev fallback=- "/);
     assert.ok(ctx.logs.some((line) => line.startsWith('🔇  [会議音声・未指名] [佐藤]')));
 
     ctx.say("s1", "じゃあそれで予約しておいて");
     await waitFor(() => ctx.llmPrompts.length === 1, "speak reply");
-    assert.match(ctx.judgeLines()[1], /^🧭 \[turn-judge\] decision=speak addressed=0\.90 finished=0\.90 ms=\d+ reason=scores stage=first "じゃあそれで予約しておいて"$/);
+    assert.match(ctx.judgeLines()[1], /^🧭 \[turn-judge\] decision=speak addressed=0\.90 finished=0\.90 ms=\d+ reason=scores stage=first provider=jev fallback=- "じゃあそれで予約しておいて"$/);
     assert.match(ctx.llmPrompts[0], /じゃあそれで予約しておいて$/);
     assert.ok(ctx.session.conversationLog.some((entry) => entry.role === "user" && entry.content === "じゃあそれで予約しておいて"));
     const judged = ctx.metrics.filter((event) => event.type === "turn_judge");
@@ -550,7 +551,7 @@ test("hold deadline: speaks the held text only when nobody is speaking and Caty 
     ctx.advance(3_500);
     assert.equal(ctx.timers.fire(), 1);
     await waitFor(() => ctx.llmPrompts.length === 1, "deadline speak");
-    assert.match(ctx.judgeLines()[1], /^🧭 \[turn-judge\] decision=speak addressed=0\.90 finished=0\.20 ms=0 reason=deadline_idle stage=deadline "/);
+    assert.match(ctx.judgeLines()[1], /^🧭 \[turn-judge\] decision=speak addressed=0\.90 finished=0\.20 ms=0 reason=deadline_idle stage=deadline provider=jev fallback=- "/);
     assert.equal(ctx.llmPrompts[0].split("来月の広告予算をまとめて").length - 1, 1, "held entry excluded from the prompt context");
     assert.equal(ctx.hold(), null);
     const judged = ctx.metrics.filter((event) => event.type === "turn_judge");
@@ -758,6 +759,45 @@ test("no key, Bearer or Authorization in judge log lines or metrics", { concurre
     assert.equal(/Bearer|Authorization/i.test(surfaces), false);
     assert.equal(ctx.metrics.filter((event) => event.type === "turn_judge").length, 3);
   });
+});
+
+test("#300: Decision 2 answers first with its own thresholds; a fallback is named in the log and metric, keys are not", { concurrency: false }, async () => {
+  const { resetD2CooldownForTest } = require("../src/decision-client");
+  const d2Key = ["synthetic", "d2", "value"].join("-");
+  let d2Up = true;
+  resetD2CooldownForTest();
+  try {
+    await withPipeline({
+      agent: { replyTrigger: "jev" },
+      env: { GEMINI_DECISION_API_KEY: d2Key },
+      clock: true,
+      speakers: ["s1"],
+      respond: (body) => {
+        if (body.model !== "gemini-decision-2") return WAIT;
+        return d2Up ? { addressed: 0.3, finished: 0.85 } : { ok: false, status: 429 };
+      },
+    }, async (ctx) => {
+      ctx.say("s1", "これ確認してもらえる？");
+      await waitFor(() => ctx.llmPrompts.length === 1 && ctx.pipeline._test.getGateState() === "OPEN", "Decision 2 speak");
+      assert.match(ctx.judgeLines()[0], /decision=speak addressed=0\.30 finished=0\.85 .*stage=first provider=d2 fallback=- "/);
+      assert.equal(ctx.fetchCalls.length, 1, "Jev is not asked");
+      await drain();
+      d2Up = false;
+      ctx.say("s1", "来月の広告予算なんだけど、");
+      await waitFor(() => ctx.hold() !== null, "Jev hold");
+      ctx.advance(3_500);
+      ctx.timers.fire();
+      await waitFor(() => ctx.judgeLines().length === 3, "deadline");
+      assert.match(ctx.judgeLines()[1], /decision=wait .*stage=first provider=jev fallback=http_429 "/);
+      assert.match(ctx.judgeLines()[2], /stage=deadline provider=jev fallback=http_429 "/);
+      assert.deepEqual(ctx.metrics.filter((event) => event.type === "turn_judge").map((event) => [event.stage, event.provider, event.fallback_reason]),
+        [["first", "d2", null], ["first", "jev", "http_429"], ["deadline", "jev", "http_429"]]);
+      const surfaces = JSON.stringify({ logs: ctx.logs, warns: ctx.warns, metrics: ctx.metrics });
+      assert.equal(surfaces.includes(d2Key) || surfaces.includes(SYNTHETIC_KEY), false);
+    });
+  } finally {
+    resetD2CooldownForTest();
+  }
 });
 
 function deferredJudge() {

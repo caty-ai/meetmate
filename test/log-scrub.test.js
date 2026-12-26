@@ -30,6 +30,15 @@ test("scrubs labelled token and Authorization Bearer forms", () => {
   }
 });
 
+test("scrubs the judge credentials in env, header and JSON forms", () => {
+  const value = ["judge", "fixture"].join("-");
+  for (const name of ["TYPESAFE_API_KEY", "GEMINI_DECISION_API_KEY", "x-goog-api-key"]) {
+    assert.equal(logScrub.scrubLogMessage(`${name}=${value}`), `${name}=[REDACTED]`);
+    assert.equal(logScrub.scrubLogMessage(`${name}: ${value}`), `${name}: [REDACTED]`);
+    assert.equal(logScrub.scrubLogMessage(JSON.stringify({ [name]: value })), `{"${name}":"[REDACTED]"}`);
+  }
+});
+
 test("leaves benign log messages unchanged", () => {
   const message = "gateway disconnected before handshake completed";
   assert.equal(logScrub.scrubLogMessage(message), message);

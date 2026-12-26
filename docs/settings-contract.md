@@ -313,7 +313,7 @@ Migration failure aborts only that migration/save request. The HTTP server, sett
 grep -rhoE 'process\.env\.[A-Z0-9_]+' src/ bin/ | sort -u
 ```
 
-The baseline has 100 unique direct names. Every entry carries all current `file:line` references plus its registry-aligned UX and credential classification. Computed bracket references are not silently mixed into that count: the 13 finite helper keys and the per-agent Slack-token family are recorded under `dynamicReferences`. Every noncredential extension/helper entry is `deployment-readonly` with `env-only-readonly-diagnostic` handling; class 2/3 and dynamic Slack entries remain `hidden`.
+The baseline has 101 unique direct names. Every entry carries all current `file:line` references plus its registry-aligned UX and credential classification. Computed bracket references are not silently mixed into that count: the 13 finite helper keys and the per-agent Slack-token family are recorded under `dynamicReferences`. Every noncredential extension/helper entry is `deployment-readonly` with `env-only-readonly-diagnostic` handling; class 2/3 and dynamic Slack entries remain `hidden`.
 
 The lock test tokenizes all production JavaScript under `src/` and `bin/`, inventories both `process.env.NAME` and literal/computed `process.env[...]`, and deep-compares every token to the direct or dynamic sets. It rejects unconsumed syntax rather than ignoring it: destructuring/aliasing from `process.env`, optional chaining such as `process?.env` or `process.env?.NAME`, nonliteral computed access outside a declared finite helper/pattern, and shadowed `process` identifiers all fail. It also validates unique names, exact count, allowed classification enums, existing source lines containing the stated reference, exact registry/inventory UX agreement, and the rule that class 2/3 entries have UX `hidden`. Inventory coverage and resolver-migration duty are separate assertions: an inventoried `env-only-readonly-diagnostic` reference is covered but is not a required migration site. An intentional environment read change updates code, JSON, registry/precedence documentation, and this lock test in one commit.
 
@@ -662,7 +662,7 @@ These are functional feature flags, not labels. Task extraction is pinned to `sr
 The implementation gate includes the following stable test IDs. Static scans cover `src/`, `bin/`, `public/`, examples, and tests; the appendix maps every upstream Done when row to at least one ID.
 
 - **T12-01 — registry/schema/type lock:** deep-compare registry, generated strict Zod schemas, UI grouping, write surfaces, UX, aliases, defaults, and effective/source projections; prove class 2/3 are absent, only class 1/general settings are writable, `server_ngrok_domain` accepts only hostname-or-empty, `public_origin` accepts only https-origin-or-empty, and the `absolute-path`/`-or-null` glossary behavior is enforced.
-- **T12-02 — environment inventory and migration-duty lock:** tokenize all production JavaScript and prove the 100 direct names plus every dot/bracket/dynamic reference and both classification axes match `docs/settings-env-inventory.json`. Require injected resolver output at every current direct-read site owned by an editable `writeSurface:"settings"` alias, including `FISH_AUDIO_MODEL` at `src/tts-cache.js:50` and `src/tts-fish.js:197`; do not place the 59 env-only diagnostic rows on that required-migration list. For retained env-exclusive reads, including pipeline sites, compare typed direct-read output with diagnostic resolver output under OS, `.env`, and default cases.
+- **T12-02 — environment inventory and migration-duty lock:** tokenize all production JavaScript and prove the 101 direct names plus every dot/bracket/dynamic reference and both classification axes match `docs/settings-env-inventory.json`. Require injected resolver output at every current direct-read site owned by an editable `writeSurface:"settings"` alias, including `FISH_AUDIO_MODEL` at `src/tts-cache.js:50` and `src/tts-fish.js:197`; do not place the 59 env-only diagnostic rows on that required-migration list. For retained env-exclusive reads, including pipeline sites, compare typed direct-read output with diagnostic resolver output under OS, `.env`, and default cases.
 - **T12-03 — startup/bootstrap and scanner exceptions:** prove `start` and `mcp` use the one pre-dotenv startup capture, resolved-home selection is pinned before dotenv, and stores/handlers never open `.env`. Only the eight §5 settings modules may exist; only settings `bootstrap.js` may read `process.env` or `.env` within that directory. The scanner separately permits the exact inventoried env-only/control reads and frozen `bin/ai-meet.js init` resolved-home `.env` read/write behavior, while rejecting unclassified reads and class-2 access outside its startup/migration boundary.
 - **T12-04 — runtime snapshot/apply model:** boot with distinct saved and running values, publish live and restart-required edits, and prove `effective` remains the current process value, live fields change without file reread/restart, restart-required fields remain at boot values, and `restartRequired` equals the sorted nextBootEffective-versus-running formula with live IDs excluded. Include the closure cases of §3: publish a restart-required edit, restart, and assert `restartRequired` is empty; assert an omitted store path and an OS-launch-overridden field never enter the list (before or after restart). Assert that the UI restart wording and displayed restart list exactly reflect the returned `restartRequired` state. Prime `resolveAgentProfile._cached` and equivalent caches before publish and prove they are invalidated; a failed transaction must publish nothing.
 - **T12-05 — whole-store transaction/recovery:** exercise whole-config unknown preservation except class-2 deny paths, DTO separation, stale revision, wake-calibration race, same-directory atomic rename, mode `0600`, symlink rejection, corruption/rollback, and a live second process. Cover absent and parse-invalid GET revision `"bootstrap"`, acceptance only by bootstrap PUT/migrate, precommit state races, and successful transition to an ordinary SHA-256 revision.
@@ -701,7 +701,7 @@ The GitHub Issue bodies are the source of truth for this trace. The table has on
 | `E29-04` | Class-1 keys are masked, omitted from export, support masked round trip, and have an explicit clear operation. | §8 | T12-08, T12-13 |
 | `E29-05` | Complete allowlist separation: class 2 has no UI/state/schema slot, class 3 is also hidden, sentinels never leak through API/export/UI/logs, and static scans keep dotenv/`envPath`/class-2 names out of settings handlers/stores. | §§1–2, 5, 8, 12 | T12-01, T12-03, T12-13 |
 | `E29-06` | `config.json` is the only settings source; `.env` is an initial seed; init sends class 1 to the store; precedence is pre-dotenv OS > store > `.env` > default; only startup captures pre-dotenv state; override diagnostics and the legacy class-1 destination are fixed. | §§2–3, 8 | T12-03, T12-08, T12-12 |
-| `E29-07` | A readable env manifest/lock covers 100 static names plus dynamic references, all `src` `process.env` references, and both axes, while class 2/3 are excluded from visible current-source diagnosis. | §§1, 5 | T12-02, T12-13 |
+| `E29-07` | A readable env manifest/lock covers 101 static names plus dynamic references, all `src` `process.env` references, and both axes, while class 2/3 are excluded from visible current-source diagnosis. | §§1, 5 | T12-02, T12-13 |
 | `E29-08` | Apply behavior is mostly restart-required, UI wording is accurate, and precedence inconsistencies are removed. | §§1, 3 | T12-04 |
 | `E29-09` | The settings admin boundary enforces localhost/Host/same-Origin and is unavailable through ngrok; only settings UI/API are guarded and the current dashboard remains reachable. | §6 | T12-06 |
 | `I288-01` | Amendment (#288, outside the 38 rows above): opt-in remote settings access through the operator's Tailscale Serve origin — off by default and byte-identical when off; R0–R6 admission; remote writes same-origin to the allowed origin; X1 / X2; class-1 stays write-only; `remoteAccess` on every envelope. | §6 | T12-21 |
@@ -714,7 +714,7 @@ The GitHub Issue bodies are the source of truth for this trace. The table has on
 | `D30-01` | Zod settings schema includes only class 1 and general settings; classes 2/3 are absent. | §1 | T12-01, T12-13 |
 | `D30-02` | `config.json` remains the single store with no new settings file and has atomic, `0600`, symlink, concurrency, and corruption handling. | §§2, 4 | T12-05 |
 | `D30-03` | Precedence and the override-display formula are frozen. | §3 | T12-03, T12-04 |
-| `D30-04` | Environment inventory locks 100 names plus dynamic references and two classification axes. | §5 | T12-02 |
+| `D30-04` | Environment inventory locks 101 names plus dynamic references and two classification axes. | §5 | T12-02 |
 | `D30-05` | Admin API endpoints/JSON, local socket/Host/same-Origin/ngrok boundary, errors, and body limits are fixed. | §6 | T12-06 |
 | `D30-06` | Setup mode keeps UI/API/health alive, meeting returns 503, and validation moves to meeting start. | §7 | T12-07 |
 | `D30-07` | Apply behavior is mostly restart-required and UI wording reflects actual runtime behavior. | §§1, 3 | T12-04 |
@@ -752,7 +752,8 @@ and sent as the descriptor's `timelineOffsetMs`; a running session keeps its val
 `face_timeline_offset_ms_self_hosted` (`avatar.faceTimelineOffsetMsSelfHosted`, #260)
 has the same shape and default; the value of the host selected by `bot_host` at join
 time is the one sent (`face_timeline_offset_ms` for the cloud slot).
-`TYPESAFE_API_KEY` is environment-only and lazy, outside the settings registry.
+`TYPESAFE_API_KEY` and `GEMINI_DECISION_API_KEY` are environment-only and lazy, outside
+the settings registry; see "Judge order" below.
 See [Face packages and Face Protocol v1](face-packages.md) for the serving boundary,
 manifest and optional user-transcript reaction judgement.
 
@@ -802,8 +803,26 @@ mode). meetmate does not change it and cannot read it.
 `jev`, read per utterance. `wake` keeps today's wake-word gate unchanged. `jev`
 also answers a line without a wake word when jev judges it addressed to the agent
 and finished; it sends recent meeting lines (speakers as pseudonyms) to the
-external judge and needs the same lazy `TYPESAFE_API_KEY`; without it the mode is
-silent. With `hub.enabled` it behaves as `wake` and logs one warning per session.
+external judge and needs at least one judge key (see "Judge order"); without one the
+mode is silent. With `hub.enabled` it behaves as `wake` and logs one warning per session.
 The hidden, live `agent.replyJudge.*` rows keep the owner-fixed defaults:
 `addressedMin` 0.75, `finishedMin` 0.75, `continuationWaitMs` 3000, `timeoutMs`
 800, `contextLines` 6. See [the design note](design/267-jev-turn-taking.md).
+
+### Judge order (#300)
+
+The value `jev` of `agent_reply_trigger` and `emotion_judge` names the feature, not
+the only judge. With `GEMINI_DECISION_API_KEY` set, Gemini Decision 2
+(`gemini-decision-2`) is asked first and Jev is the fallback: on an HTTP or network
+error, an unusable answer, or no answer within half of the timeout. HTTP 429, 400, 401
+and 403 also skip Decision 2 for 60 s (not when it is the only key). The total timeout is unchanged. Removing that key
+and restarting restores Jev alone; with only that key, Decision 2 is used alone.
+
+- `addressedMin` and `finishedMin` apply to **Jev only**. Decision 2 uses fixed
+  constants, 0.25 and 0.80 (`src/turn-judge.js`), because its scores are on a
+  different scale.
+- The `turn_judge` log line and metric name the judge (`provider`: `d2` / `jev`) and why
+  the fallback was used (`fallback` / `fallback_reason`).
+- With the key set, the judged text (recent meeting lines, or the line whose emotion is
+  judged) is sent to Google. On the free Gemini API tier, Google may use inputs to
+  improve its products; use a paid-tier key if that is not acceptable.
